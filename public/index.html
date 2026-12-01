@@ -306,6 +306,37 @@
 		.auth-security-note { border-top: 1px solid #e8ece6; color: #78857d; font-size: 9px; line-height: 1.55; margin: 20px 0 0; padding-top: 13px; }
 		.auth-terms { align-items: start; color: #69776f; display: flex; font-size: 10px; gap: 8px; line-height: 1.5; }
 		.auth-terms input { accent-color: var(--green); margin: 2px 0 0; }
+		.welcome-open { background: transparent; border: 0; color: var(--green-dark); font-size: 12px; font-weight: 700; margin-top: 11px; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+		.welcome-open:hover { color: var(--green); }
+		.welcome-dialog {
+			background: var(--paper);
+			border: 0;
+			border-radius: 16px;
+			box-shadow: 0 24px 70px rgba(14,32,25,.32);
+			color: var(--ink);
+			max-height: calc(100% - 24px);
+			max-width: calc(100% - 24px);
+			overscroll-behavior: contain;
+			padding: 0;
+			width: 510px;
+		}
+		.welcome-dialog:not([open]) { display: none; }
+		.welcome-dialog::backdrop { background: rgba(14,32,25,.66); }
+		.welcome-header { background: #173c30; color: white; padding: 24px 28px; }
+		.welcome-toolbar { align-items: center; display: flex; justify-content: space-between; margin-bottom: 15px; }
+		.welcome-dismiss { background: transparent; border: 1px solid #7a9c8d; border-radius: 8px; color: white; font-size: 13px; font-weight: 700; min-height: 44px; padding: 0 13px; }
+		.welcome-dismiss:hover { background: #285644; }
+		.welcome-dismiss:focus-visible { outline-color: var(--lime); }
+		.welcome-header h2 { font-family: 'Manrope', sans-serif; font-size: clamp(24px, 6vw, 32px); line-height: 1.18; margin: 0; }
+		.welcome-header p { color: #dce8df; font-size: 14px; line-height: 1.5; margin: 7px 0 0; }
+		.welcome-content { padding: 6px 28px 24px; }
+		.welcome-steps { margin: 0; padding: 0; }
+		.welcome-steps > div { padding: 13px 0; }
+		.welcome-steps > div + div { border-top: 1px solid var(--line); }
+		.welcome-steps dt { font-size: 14px; font-weight: 700; }
+		.welcome-steps dd { color: #53655d; font-size: 14px; line-height: 1.45; margin: 3px 0 0; }
+		.welcome-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+		.welcome-actions button { flex: 1 1 auto; font-size: 14px; min-height: 44px; }
 
 		@media (max-width: 1120px) {
 			.cars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -345,6 +376,8 @@
 			.auth-perks { font-size: 9px; padding-top: 11px; }
 			.auth-panel { padding: 25px 20px; }
 			.auth-panel h2 { font-size: 22px; }
+			.welcome-header { padding: 18px 20px; }
+			.welcome-content { padding: 4px 20px 18px; }
 			.sidebar { align-items: center; }
 			.brand { margin-right: auto; }
 			.topbar { gap: 8px; padding: 0 12px; }
@@ -410,9 +443,40 @@
 					<label class="auth-terms"><input id="register-terms" type="checkbox" required><span>Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.</span></label>
 					<button class="primary-button auth-submit" type="submit">Cipta akaun</button>
 				</form>
+				<button class="welcome-open" id="welcome-open" type="button" aria-haspopup="dialog" aria-controls="welcome-dialog" hidden>Panduan ringkas</button>
 			</section>
 		</div>
 	</main>
+	<dialog class="welcome-dialog" id="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-intro">
+		<div class="welcome-header">
+			<div class="welcome-toolbar">
+				<div class="auth-brand-mark" aria-hidden="true">R</div>
+				<button class="welcome-dismiss" id="welcome-dismiss" type="button" aria-label="Tutup panduan" autofocus>Tutup</button>
+			</div>
+			<h2 id="welcome-title">Selamat datang ke Roda</h2>
+			<p id="welcome-intro">Panduan ringkas untuk menyewa kereta.</p>
+		</div>
+		<div class="welcome-content">
+			<dl class="welcome-steps">
+				<div>
+					<dt>Cari kereta</dt>
+					<dd>Pilih tarikh ambil dan pulang untuk melihat kereta yang tersedia.</dd>
+				</div>
+				<div>
+					<dt>Mohon tempahan</dt>
+					<dd>Semak anggaran kos dan hantar permintaan tempahan untuk pengesahan.</dd>
+				</div>
+				<div>
+					<dt>Urus tempahan</dt>
+					<dd>Semak status atau batalkan tempahan dalam menu <strong>Tempahan saya</strong>.</dd>
+				</div>
+			</dl>
+			<div class="welcome-actions">
+				<button class="secondary-button" id="welcome-login" type="button">Log masuk</button>
+				<button class="primary-button" id="welcome-register" type="button">Cipta akaun</button>
+			</div>
+		</div>
+	</dialog>
 	<div class="app-shell" id="app-shell" hidden>
 		<aside class="sidebar" aria-label="Navigasi utama">
 			<div class="brand">
@@ -541,6 +605,10 @@
 			const authMessage = document.getElementById('auth-message');
 			const loginTab = document.getElementById('login-tab');
 			const registerTab = document.getElementById('register-tab');
+			const welcomeDialog = document.getElementById('welcome-dialog');
+			const welcomeOpen = document.getElementById('welcome-open');
+			const welcomeStorageKey = 'roda.welcome.dismissed';
+			const supportsWelcome = typeof welcomeDialog.showModal === 'function';
 
 			async function apiRequest(action, payload) {
 				const response = await fetch('api.php?action=' + encodeURIComponent(action), {
@@ -579,8 +647,51 @@
 				window.rodaCurrentUser = { name: user.name, email: user.email };
 				authScreen.hidden = true;
 				appShell.hidden = false;
+				if (welcomeDialog.open) welcomeDialog.close();
 				window.dispatchEvent(new CustomEvent('roda:authenticated', { detail: window.rodaCurrentUser }));
 			}
+
+			function shouldShowWelcome() {
+				try {
+					if (localStorage.getItem(welcomeStorageKey) === '1') return false;
+				} catch {
+					// Some browser settings block access to persistent storage.
+				}
+				try {
+					return sessionStorage.getItem(welcomeStorageKey) !== '1';
+				} catch {
+					return true;
+				}
+			}
+
+			function closeWelcome(mode) {
+				try {
+					localStorage.setItem(welcomeStorageKey, '1');
+				} catch {
+					try {
+						sessionStorage.setItem(welcomeStorageKey, '1');
+					} catch {
+						// Dismissal still works for the loaded page without browser storage.
+					}
+				}
+				welcomeDialog.close();
+				if (!mode) {
+					welcomeOpen.focus();
+					return;
+				}
+				setMode(mode);
+				const form = mode === 'register' ? registerForm : loginForm;
+				form.querySelector('input').focus();
+			}
+
+			welcomeOpen.addEventListener('click', () => welcomeDialog.showModal());
+			document.getElementById('welcome-dismiss').addEventListener('click', () => closeWelcome());
+			document.getElementById('welcome-login').addEventListener('click', () => closeWelcome('login'));
+			document.getElementById('welcome-register').addEventListener('click', () => closeWelcome('register'));
+			welcomeDialog.addEventListener('cancel', (event) => {
+				event.preventDefault();
+				closeWelcome();
+			});
 
 			loginTab.addEventListener('click', function () { setMode('login'); });
 			registerTab.addEventListener('click', function () { setMode('register'); });
@@ -637,9 +748,16 @@
 
 			authButtons.forEach((button) => { button.disabled = true; });
 			apiRequest('me').then((result) => {
-				if (result.user) activateAccount(result.user);
+				if (result.user) {
+					activateAccount(result.user);
+				} else if (result.user === null && supportsWelcome && shouldShowWelcome()) {
+					welcomeDialog.showModal();
+				}
 			}).catch(() => showMessage('Sesi tidak dapat disemak. Sila cuba log masuk.'))
-				.finally(() => authButtons.forEach((button) => { button.disabled = false; }));
+				.finally(() => {
+					welcomeOpen.hidden = !supportsWelcome;
+					authButtons.forEach((button) => { button.disabled = false; });
+				});
 		})();
 	</script>
 
