@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="ms">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f4f5ef">
+	<title>Roda | Sistem Sewaan Kereta</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #172c27;
+			--muted: #687872;
+			--green: #176b50;
+			--green-dark: #10543e;
+			--lime: #d9ef78;
+			--paper: #fff;
+			--canvas: #f4f5ef;
+			--line: #e1e7df;
+			--red: #b44337;
+			--shadow: 0 14px 40px rgba(28, 54, 42, .09);
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			background: var(--canvas);
+			color: var(--ink);
+			font-family: 'DM Sans', sans-serif;
+			margin: 0;
+			min-height: 100vh;
+		}
+		button, input, select { font: inherit; }
+		button { cursor: pointer; }
+		button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+			outline: 3px solid rgba(23, 107, 80, .35);
+			outline-offset: 2px;
+		}
+		.app-shell { min-height: 100vh; }
+		.sidebar {
+			background: #163b30;
+			color: #fff;
+			bottom: 0;
+			display: flex;
+			flex-direction: column;
+			left: 0;
+			padding: 27px 19px;
+			position: fixed;
+			top: 0;
+			width: 238px;
+			z-index: 5;
+		}
+		.brand { align-items: center; display: flex; gap: 11px; margin: 0 10px 48px; }
+		.brand-mark {
+			align-items: center;
+			background: var(--lime);
+			border-radius: 12px;
+			color: #163b30;
+			display: flex;
+			font-family: 'Manrope', sans-serif;
+			font-size: 20px;
+			font-weight: 800;
+			height: 38px;
+			justify-content: center;
+			width: 38px;
+		}
+		.brand-name { font-family: 'Manrope', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 0; }
+		.brand-caption { color: #bad0c6; font-size: 11px; margin-top: 2px; }
+		.nav-label { color: #9bb6aa; font-size: 10px; font-weight: 700; letter-spacing: .12em; margin: 0 12px 11px; text-transform: uppercase; }
+		.nav-list { display: grid; gap: 6px; }
+		.nav-link {
+			align-items: center;
+			background: transparent;
+			border: 0;
+			border-radius: 9px;
+			color: #d2e1d9;
+			display: flex;
+			font-size: 14px;
+			font-weight: 600;
+			gap: 12px;
+			min-height: 45px;
+			padding: 0 12px;
+			text-align: left;
+			width: 100%;
+		}
+		.nav-link:hover, .nav-link.active { background: #285644; color: #fff; }
+		.nav-link.active { box-shadow: inset 3px 0 var(--lime); }
+		.nav-icon { align-items: center; display: inline-flex; height: 19px; justify-content: center; width: 19px; }
+		.nav-icon svg { height: 18px; stroke: currentColor; width: 18px; }
+		.sidebar-spacer { flex: 1; }
+		.help-box { border: 1px solid rgba(255,255,255,.17); border-radius: 11px; margin: 20px 2px 5px; padding: 15px; }
+		.help-box strong { display: block; font-size: 13px; margin-bottom: 5px; }
+		.help-box p { color: #bfd0c7; font-size: 11px; line-height: 1.55; margin: 0 0 12px; }
+		.help-box a { color: var(--lime); font-size: 12px; font-weight: 700; text-decoration: none; }
+		.main-area { margin-left: 238px; min-height: 100vh; }
+		.topbar {
+			align-items: center;
+			background: rgba(244,245,239,.92);
+			border-bottom: 1px solid rgba(225,231,223,.8);
+			display: flex;
+			justify-content: space-between;
+			min-height: 76px;
+			padding: 0 42px;
+			position: sticky;
+			top: 0;
+			z-index: 4;
+			backdrop-filter: blur(14px);
+		}
+		.breadcrumb { color: var(--muted); font-size: 12px; }
+		.breadcrumb strong { color: var(--ink); font-weight: 700; }
+		.user-area { align-items: center; display: flex; gap: 11px; }
+		.profile-trigger { background: transparent; border: 0; color: inherit; padding: 3px; text-align: right; }
+		.profile-trigger:hover .user-copy strong { color: var(--green); }
+		.topbar-actions { align-items: center; display: flex; gap: 9px; }
+		.user-copy { text-align: right; }
+		.user-copy strong { display: block; font-size: 12px; }
+		.user-copy span { color: var(--muted); display: block; font-size: 10px; margin-top: 3px; }
+		.avatar { align-items: center; background: #e4ebd6; border-radius: 50%; color: var(--green-dark); display: flex; font-size: 12px; font-weight: 800; height: 36px; justify-content: center; width: 36px; }
+		.avatar img { height: 100%; object-fit: cover; width: 100%; }
+		.content { margin: 0 auto; max-width: 1430px; padding: 35px 42px 55px; }
+		.page-heading { align-items: end; display: flex; justify-content: space-between; margin-bottom: 23px; }
+		.page-heading h1 { font-family: 'Manrope', sans-serif; font-size: 29px; letter-spacing: 0; line-height: 1.2; margin: 0; }
+		.page-heading p { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+		.date-note { color: var(--muted); font-size: 12px; }
+		.search-panel {
+			background: var(--paper);
+			border: 1px solid var(--line);
+			border-radius: 12px;
+			box-shadow: 0 8px 25px rgba(28,54,42,.04);
+			margin-bottom: 23px;
+			padding: 19px;
+		}
+		.search-grid { align-items: end; display: grid; gap: 12px; grid-template-columns: 1.15fr 1fr 1fr .9fr auto; }
+		.field label { color: #53655d; display: block; font-size: 11px; font-weight: 700; margin: 0 0 7px 2px; }
+		.field-control { position: relative; }
+		.field-control input, .field-control select {
+			appearance: none;
+			background: #fbfcfa;
+			border: 1px solid #dce4dc;
+			border-radius: 8px;
+			color: var(--ink);
+			font-size: 12px;
+			min-height: 43px;
+			padding: 0 12px;
+			width: 100%;
+		}
+		.field-control select { padding-right: 30px; }
+		.field-control select + .chevron { color: var(--muted); pointer-events: none; position: absolute; right: 12px; top: 12px; }
+		.primary-button, .secondary-button, .danger-button {
+			align-items: center;
+			border: 0;
+			border-radius: 8px;
+			display: inline-flex;
+			font-size: 12px;
+			font-weight: 700;
+			gap: 8px;
+			justify-content: center;
+			min-height: 42px;
+			padding: 0 15px;
+			transition: background .16s ease, transform .16s ease;
+		}
+		.primary-button { background: var(--green); color: white; }
+		.primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+		.secondary-button { background: #edf2ed; color: var(--green-dark); }
+		.secondary-button:hover { background: #e3ebe3; }
+		.danger-button { background: #faeeeb; color: var(--red); min-height: 34px; }
+		.danger-button:hover { background: #f6dfda; }
+		.stats-row { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin-bottom: 27px; }
+		.stat {
+			align-items: center;
+			background: var(--paper);
+			border: 1px solid var(--line);
+			border-radius: 10px;
+			display: flex;
+			gap: 12px;
+			min-height: 76px;
+			padding: 13px 16px;
+		}
+		.stat-icon { align-items: center; background: #edf4e8; border-radius: 9px; color: var(--green); display: flex; height: 38px; justify-content: center; width: 38px; }
+		.stat-icon svg { height: 19px; stroke: currentColor; width: 19px; }
+		.stat-value { font-family: 'Manrope', sans-serif; font-size: 19px; font-weight: 800; }
+		.stat-label { color: var(--muted); font-size: 10px; margin-top: 2px; }
+		.section-heading { align-items: center; display: flex; justify-content: space-between; margin: 0 0 14px; }
+		.section-heading h2 { font-family: 'Manrope', sans-serif; font-size: 18px; letter-spacing: 0; margin: 0; }
+		.section-heading p { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
+		.filters { align-items: center; display: flex; flex-wrap: wrap; gap: 7px; }
+		.filter-chip { background: transparent; border: 1px solid #dbe3da; border-radius: 30px; color: #586961; font-size: 11px; font-weight: 600; min-height: 31px; padding: 0 12px; }
+		.filter-chip:hover { border-color: var(--green); color: var(--green); }
+		.filter-chip.active { background: #e5efe5; border-color: #c2d7c4; color: var(--green-dark); }
+		.sort-select { background: transparent; border: 0; color: #4f6259; font-size: 11px; font-weight: 600; padding: 7px 2px 7px 8px; }
+		.cars-grid { display: grid; gap: 15px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.car-card { background: var(--paper); border: 1px solid var(--line); border-radius: 11px; overflow: hidden; transition: box-shadow .2s ease, transform .2s ease; }
+		.car-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+		.car-photo { background: #e9eee8; height: 170px; overflow: hidden; position: relative; }
+		.car-photo img { height: 100%; object-fit: cover; transition: transform .4s ease; width: 100%; }
+		.car-card:hover .car-photo img { transform: scale(1.035); }
+		.car-badge { background: rgba(255,255,255,.94); border-radius: 5px; color: var(--green-dark); font-size: 9px; font-weight: 700; left: 12px; padding: 6px 8px; position: absolute; top: 12px; }
+		.car-body { padding: 15px; }
+		.car-title-line { align-items: start; display: flex; justify-content: space-between; gap: 10px; }
+		.car-title { font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800; line-height: 1.3; }
+		.car-class { color: var(--muted); font-size: 10px; margin-top: 4px; }
+		.car-price { color: var(--green-dark); font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 800; white-space: nowrap; }
+		.car-price small { color: var(--muted); display: block; font-family: 'DM Sans', sans-serif; font-size: 9px; font-weight: 500; margin-top: 2px; text-align: right; }
+		.car-specs { border-bottom: 1px solid #edf0eb; border-top: 1px solid #edf0eb; color: #586961; display: flex; flex-wrap: wrap; gap: 14px; margin: 13px 0; padding: 10px 0; }
+		.spec { align-items: center; display: inline-flex; font-size: 10px; gap: 5px; }
+		.spec svg { height: 14px; stroke: #75847d; width: 14px; }
+		.car-footer { align-items: center; display: flex; justify-content: space-between; }
+		.rating { color: #5b6a61; font-size: 10px; }
+		.rating strong { color: var(--ink); font-size: 11px; }
+		.car-footer .primary-button { min-height: 35px; padding: 0 12px; }
+		.empty-state { background: white; border: 1px dashed #cbd8cd; border-radius: 11px; color: var(--muted); grid-column: 1 / -1; padding: 43px 20px; text-align: center; }
+		.empty-state strong { color: var(--ink); display: block; font-size: 14px; margin-bottom: 6px; }
+		.view { display: none; }
+		.view.active { animation: appear .24s ease both; display: block; }
+		@keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+		.booking-summary { align-items: center; background: #e9f0e7; border-radius: 9px; display: flex; justify-content: space-between; margin-bottom: 19px; padding: 13px 15px; }
+		.booking-summary span { color: var(--muted); font-size: 11px; }
+		.booking-summary strong { font-family: 'Manrope', sans-serif; font-size: 15px; }
+		.booking-list { display: grid; gap: 11px; }
+		.booking-item { align-items: center; background: white; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 14px; grid-template-columns: 1.3fr 1fr 1fr auto; padding: 15px 17px; }
+		.booking-car { font-size: 13px; font-weight: 700; }
+		.booking-meta { color: var(--muted); font-size: 10px; margin-top: 5px; }
+		.booking-label { color: #88948e; font-size: 9px; margin-bottom: 5px; text-transform: uppercase; }
+		.booking-value { font-size: 11px; font-weight: 600; }
+		.status { background: #e9f4e8; border-radius: 20px; color: #28633f; display: inline-flex; font-size: 9px; font-weight: 700; padding: 5px 9px; }
+		.status.cancelled { background: #f5e8e5; color: #a14d40; }
+		.booking-actions { align-items: end; display: flex; flex-direction: column; gap: 8px; }
+		.booking-actions strong { font-family: 'Manrope', sans-serif; font-size: 13px; }
+		.no-bookings { background: white; border: 1px solid var(--line); border-radius: 11px; padding: 50px 20px; text-align: center; }
+		.no-bookings h2 { font-family: 'Manrope', sans-serif; font-size: 18px; margin: 0 0 7px; }
+		.no-bookings p { color: var(--muted); font-size: 12px; margin: 0 0 17px; }
+		.profile-panel { background: white; border: 1px solid var(--line); border-radius: 11px; max-width: 680px; padding: 22px; }
+		.profile-header { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 14px; margin-bottom: 20px; padding-bottom: 18px; }
+		.profile-header .avatar { height: 48px; width: 48px; }
+		.avatar-button { background: #e4ebd6; border: 0; border-radius: 50%; color: var(--green-dark); cursor: pointer; font-size: 15px; font-weight: 800; height: 48px; overflow: hidden; padding: 0; position: relative; width: 48px; }
+		.avatar-button:hover { box-shadow: 0 0 0 3px rgba(23,107,80,.18); }
+		.avatar-button img { height: 100%; object-fit: cover; width: 100%; }
+		.profile-image-note { color: var(--muted); font-size: 10px; margin: 4px 0 0; }
+		.profile-header h2 { font-family: 'Manrope', sans-serif; font-size: 19px; margin: 0; }
+		.profile-header p { color: var(--muted); font-size: 11px; margin: 4px 0 0; }
+		.profile-details { display: grid; gap: 13px; grid-template-columns: 1fr 1fr; }
+		.profile-field { background: #f5f7f3; border-radius: 8px; padding: 12px; }
+		.profile-field.full { grid-column: 1 / -1; }
+		.profile-field span { color: var(--muted); display: block; font-size: 10px; margin-bottom: 5px; }
+		.profile-field strong { font-size: 13px; }
+		.profile-password-row { align-items: center; display: flex; gap: 10px; justify-content: space-between; }
+		.profile-password-row strong { letter-spacing: .15em; }
+		.profile-change-button { flex: 0 0 auto; min-height: 32px; }
+		.profile-form { border-top: 1px solid var(--line); display: grid; gap: 12px; margin-top: 18px; padding-top: 18px; }
+		.profile-form h3 { font-family: 'Manrope', sans-serif; font-size: 15px; margin: 0; }
+		.profile-form .form-field input { min-height: 39px; }
+		.profile-note { color: #78857d; font-size: 10px; line-height: 1.5; margin: 17px 0 0; }
+		.modal-backdrop { align-items: center; background: rgba(14,32,25,.55); display: none; inset: 0; justify-content: center; overflow: auto; padding: 20px; position: fixed; z-index: 10; }
+		.modal-backdrop.open { display: flex; }
+		.modal { animation: appear .18s ease both; background: white; border-radius: 14px; box-shadow: 0 25px 80px rgba(0,0,0,.22); max-height: min(92vh, 820px); max-width: 620px; overflow: auto; padding: 25px; width: 100%; }
+		.modal-header { align-items: start; display: flex; justify-content: space-between; margin-bottom: 19px; }
+		.modal-header h2 { font-family: 'Manrope', sans-serif; font-size: 21px; letter-spacing: 0; margin: 0; }
+		.modal-header p { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+		.icon-button { align-items: center; background: #f1f4ef; border: 0; border-radius: 7px; color: #52645b; display: inline-flex; height: 34px; justify-content: center; width: 34px; }
+		.icon-button:hover { background: #e5ebe3; }
+		.icon-button svg { height: 17px; stroke: currentColor; width: 17px; }
+		.modal-car { align-items: center; background: #f4f6f1; border-radius: 9px; display: flex; gap: 13px; margin-bottom: 18px; padding: 10px; }
+		.modal-car img { border-radius: 6px; height: 62px; object-fit: cover; width: 91px; }
+		.modal-car strong { display: block; font-size: 13px; }
+		.modal-car span { color: var(--muted); display: block; font-size: 10px; margin-top: 5px; }
+		.form-grid { display: grid; gap: 13px; grid-template-columns: 1fr 1fr; }
+		.form-field.full { grid-column: 1 / -1; }
+		.form-field label { color: #53655d; display: block; font-size: 10px; font-weight: 700; margin: 0 0 6px 2px; }
+		.form-field input, .form-field select { background: #fff; border: 1px solid #dce4dc; border-radius: 7px; color: var(--ink); min-height: 41px; padding: 0 11px; width: 100%; }
+		.price-breakdown { background: #f5f7f3; border-radius: 8px; display: grid; gap: 9px; margin: 18px 0; padding: 13px; }
+		.price-line { align-items: center; color: #5f6e66; display: flex; font-size: 11px; justify-content: space-between; }
+		.price-line.total { border-top: 1px solid #dfe6dd; color: var(--ink); font-size: 13px; font-weight: 800; margin-top: 2px; padding-top: 10px; }
+		.modal-submit { width: 100%; }
+		.fine-print { color: #7d8982; font-size: 10px; line-height: 1.5; margin: 11px 0 0; text-align: center; }
+		.toast { background: #173d31; border-radius: 8px; bottom: 22px; box-shadow: var(--shadow); color: white; font-size: 12px; max-width: calc(100vw - 32px); opacity: 0; padding: 13px 17px; pointer-events: none; position: fixed; right: 22px; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; z-index: 20; }
+		.toast.show { opacity: 1; transform: translateY(0); }
+		[hidden] { display: none !important; }
+		.auth-screen { align-items: center; background: #e8ece4; display: grid; min-height: 100vh; padding: 30px; }
+		.auth-layout { background: white; border: 1px solid #dce4da; border-radius: 14px; box-shadow: 0 24px 70px rgba(25,55,41,.13); display: grid; grid-template-columns: 1fr 1fr; margin: auto; max-width: 1040px; min-height: 620px; overflow: hidden; width: 100%; }
+		.auth-story { background: #173c30; color: white; display: flex; flex-direction: column; justify-content: space-between; min-height: 620px; overflow: hidden; padding: 32px; position: relative; }
+		.auth-story::before { background: linear-gradient(180deg, rgba(15,43,32,.22), rgba(15,43,32,.9)), url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85') center / cover; content: ''; inset: 0; position: absolute; }
+		.auth-story > * { position: relative; z-index: 1; }
+		.auth-brand { align-items: center; display: flex; gap: 11px; }
+		.auth-brand-mark { align-items: center; background: var(--lime); border-radius: 10px; color: #163b30; display: flex; font-family: 'Manrope', sans-serif; font-size: 19px; font-weight: 800; height: 37px; justify-content: center; width: 37px; }
+		.auth-brand-name { font-family: 'Manrope', sans-serif; font-size: 20px; font-weight: 800; }
+		.auth-story-copy { max-width: 370px; padding: 45px 0; }
+		.auth-kicker { color: var(--lime); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+		.auth-story h1 { font-family: 'Manrope', sans-serif; font-size: 36px; letter-spacing: 0; line-height: 1.13; margin: 13px 0 12px; }
+		.auth-story-copy p { color: #dce8df; font-size: 13px; line-height: 1.65; margin: 0; max-width: 320px; }
+		.auth-perks { border-top: 1px solid rgba(255,255,255,.25); color: #edf5ee; display: flex; flex-wrap: wrap; font-size: 10px; gap: 9px 17px; padding-top: 17px; }
+		.auth-perks span::before { color: var(--lime); content: '✓'; font-weight: 800; margin-right: 6px; }
+		.auth-panel { align-self: center; justify-self: center; max-width: 425px; padding: 48px 44px; width: 100%; }
+		.auth-panel h2 { font-family: 'Manrope', sans-serif; font-size: 25px; letter-spacing: 0; margin: 0; }
+		.auth-subtitle { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 21px; }
+		.auth-mode-switch { background: #f0f3ee; border-radius: 8px; display: grid; gap: 4px; grid-template-columns: 1fr 1fr; margin-bottom: 20px; padding: 4px; }
+		.auth-mode-button { background: transparent; border: 0; border-radius: 6px; color: #66756d; font-size: 11px; font-weight: 700; min-height: 36px; }
+		.auth-mode-button.active { background: white; box-shadow: 0 1px 4px rgba(26,48,35,.12); color: var(--green-dark); }
+		.auth-form { display: grid; gap: 13px; }
+		.auth-field label { color: #53655d; display: block; font-size: 10px; font-weight: 700; margin: 0 0 6px 2px; }
+		.auth-field input { background: #fff; border: 1px solid #dce4dc; border-radius: 7px; color: var(--ink); min-height: 43px; padding: 0 12px; width: 100%; }
+		.auth-field input::placeholder { color: #98a39c; }
+		.auth-submit { margin-top: 3px; min-height: 45px; width: 100%; }
+		.auth-message { background: #faeeeb; border-radius: 7px; color: #993f34; font-size: 11px; line-height: 1.5; margin: 0 0 13px; padding: 10px 12px; }
+		.auth-message.success { background: #eaf3e7; color: #315f3e; }
+		.auth-security-note { border-top: 1px solid #e8ece6; color: #78857d; font-size: 9px; line-height: 1.55; margin: 20px 0 0; padding-top: 13px; }
+		.auth-terms { align-items: start; color: #69776f; display: flex; font-size: 10px; gap: 8px; line-height: 1.5; }
+		.auth-terms input { accent-color: var(--green); margin: 2px 0 0; }
+
+		@media (max-width: 1120px) {
+			.cars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.search-grid { grid-template-columns: repeat(2, 1fr); }
+			.search-grid .search-submit { grid-column: 1 / -1; }
+			.booking-item { grid-template-columns: 1.2fr 1fr 1fr; }
+			.booking-actions { align-items: start; flex-direction: row; grid-column: 1 / -1; justify-content: space-between; }
+		}
+		@media (max-width: 760px) {
+			.auth-screen { padding: 18px; }
+			.auth-layout { grid-template-columns: .8fr 1.2fr; min-height: 560px; }
+			.auth-story { min-height: 560px; padding: 24px; }
+			.auth-story h1 { font-size: 29px; }
+			.auth-panel { padding: 35px 27px; }
+			.sidebar { bottom: auto; flex-direction: row; height: auto; overflow-x: auto; padding: 10px 14px; right: 0; top: 0; width: 100%; }
+			.brand { flex: 0 0 auto; margin: 0 16px 0 0; }
+			.brand-mark { height: 34px; width: 34px; }
+			.brand-name { font-size: 17px; }
+			.brand-caption, .nav-label, .sidebar-spacer, .help-box { display: none; }
+			.nav-list { display: flex; gap: 4px; }
+			.nav-link { border-radius: 8px; font-size: 11px; gap: 6px; min-height: 36px; padding: 0 10px; white-space: nowrap; width: auto; }
+			.nav-icon, .nav-icon svg { height: 15px; width: 15px; }
+			.nav-link.active { box-shadow: inset 0 -2px var(--lime); }
+			.main-area { margin-left: 0; padding-top: 55px; }
+			.topbar { min-height: 57px; padding: 0 20px; }
+			.content { padding: 25px 20px 40px; }
+			.page-heading h1 { font-size: 24px; }
+			.date-note { display: none; }
+		}
+		@media (max-width: 540px) {
+			.auth-screen { align-items: start; padding: 12px; }
+			.auth-layout { display: flex; flex-direction: column; min-height: 0; }
+			.auth-story { min-height: 190px; padding: 20px; }
+			.auth-story-copy { padding: 20px 0; }
+			.auth-story h1 { font-size: 25px; margin: 8px 0; }
+			.auth-story-copy p { font-size: 11px; }
+			.auth-perks { font-size: 9px; padding-top: 11px; }
+			.auth-panel { padding: 25px 20px; }
+			.auth-panel h2 { font-size: 22px; }
+			.sidebar { align-items: center; }
+			.brand { margin-right: auto; }
+			.topbar { gap: 8px; padding: 0 12px; }
+			.topbar-actions { gap: 5px; }
+			.topbar-actions .secondary-button, .topbar-actions .danger-button { font-size: 10px; min-height: 34px; padding: 0 8px; }
+			.topbar-actions .user-area { gap: 0; }
+			.topbar-actions .user-copy { display: none; }
+			.topbar-actions .avatar { height: 30px; width: 30px; }
+			.nav-link { font-size: 0; gap: 0; padding: 0; width: 38px; }
+			.nav-icon, .nav-icon svg { height: 18px; width: 18px; }
+			.search-grid { grid-template-columns: 1fr 1fr; }
+			.search-grid .field:first-child, .search-grid .search-submit { grid-column: 1 / -1; }
+			.stats-row { gap: 7px; }
+			.stat { align-items: start; flex-direction: column; gap: 7px; min-height: 102px; padding: 11px; }
+			.stat-icon { height: 30px; width: 30px; }
+			.stat-icon svg { height: 16px; width: 16px; }
+			.stat-value { font-size: 17px; }
+			.stat-label { font-size: 9px; }
+			.cars-grid { grid-template-columns: 1fr; }
+			.car-photo { height: 195px; }
+			.section-heading { align-items: start; flex-direction: column; gap: 11px; }
+			.filters { max-width: 100%; }
+			.filter-chip { font-size: 10px; min-height: 29px; padding: 0 10px; }
+			.sort-select { margin-left: -8px; }
+			.booking-item { gap: 12px; grid-template-columns: 1fr 1fr; }
+			.booking-item > :first-child { grid-column: 1 / -1; }
+			.booking-actions { align-items: center; grid-column: 1 / -1; }
+			.modal { padding: 19px; }
+			.form-grid { grid-template-columns: 1fr; }
+			.form-field.full { grid-column: auto; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="auth-screen" id="auth-screen">
+		<div class="auth-layout">
+			<section class="auth-story" aria-label="Selamat datang ke Roda">
+				<div class="auth-brand"><div class="auth-brand-mark" aria-hidden="true">R</div><div class="auth-brand-name">roda</div></div>
+				<div class="auth-story-copy"><span class="auth-kicker">Perjalanan anda, cara anda</span><h1>Sewa kereta. Jalan ikut cara anda.</h1><p>Log masuk untuk mengurus tempahan, atau cipta akaun untuk bermula.</p></div>
+				<div class="auth-perks"><span>Pilihan kereta pelbagai</span><span>Tempahan lebih mudah</span></div>
+			</section>
+			<section class="auth-panel" aria-labelledby="auth-title">
+				<h2 id="auth-title">Selamat datang</h2>
+				<p class="auth-subtitle" id="auth-subtitle">Log masuk ke akaun Roda anda.</p>
+				<div class="auth-mode-switch" role="tablist" aria-label="Jenis akaun">
+					<button class="auth-mode-button active" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-form">Daftar masuk</button>
+					<button class="auth-mode-button" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-form">Akaun baharu</button>
+				</div>
+				<p class="auth-message" id="auth-message" role="alert" hidden></p>
+				<form class="auth-form" id="login-form" method="post" autocomplete="on">
+					<div class="auth-field"><label for="login-email">Alamat e-mel</label><input id="login-email" maxlength="190" name="email" type="email" autocomplete="username" required placeholder="nama@email.com"></div>
+					<div class="auth-field"><label for="login-password">Kata laluan</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata laluan"></div>
+					<button class="primary-button auth-submit" type="submit">Log masuk</button>
+				</form>
+				<form class="auth-form" id="register-form" method="post" autocomplete="on" hidden>
+					<div class="auth-field"><label for="register-name">Nama penuh</label><input id="register-name" maxlength="120" name="name" autocomplete="name" required minlength="2" placeholder="Nama anda"></div>
+					<div class="auth-field"><label for="register-email">Alamat e-mel</label><input id="register-email" maxlength="190" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+					<div class="auth-field"><label for="register-password">Kata laluan</label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Sekurang-kurangnya 8 aksara"></div>
+					<div class="auth-field"><label for="register-confirm">Sahkan kata laluan</label><input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Masukkan semula kata laluan"></div>
+					<label class="auth-terms"><input id="register-terms" type="checkbox" required><span>Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.</span></label>
+					<button class="primary-button auth-submit" type="submit">Cipta akaun</button>
+				</form>
+				<p class="auth-security-note">Akaun dan tempahan disimpan dalam database melalui pelayan PHP. Gunakan sambungan XAMPP untuk menjalankan sistem ini.</p>
+			</section>
+		</div>
+	</main>
+	<div class="app-shell" id="app-shell" hidden>
+		<aside class="sidebar" aria-label="Navigasi utama">
+			<div class="brand">
+				<div class="brand-mark" aria-hidden="true">R</div>
+				<div><div class="brand-name">roda</div><div class="brand-caption">Sewaan kereta anda</div></div>
+			</div>
+			<div class="nav-label">Menu</div>
+			<nav class="nav-list">
+				<button class="nav-link active" type="button" data-view-target="fleet-view" aria-label="Cari kereta">
+					<span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 17h14l1-6-2-5H6l-2 5 1 6Z"/><path d="M4 12h16M7 17v2m10-2v2M7 14h.01M17 14h.01"/></svg></span> Cari kereta
+				</button>
+				<button class="nav-link" type="button" data-view-target="bookings-view" aria-label="Tempahan saya">
+					<span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6m-6 3h4"/></svg></span> Tempahan saya
+				</button>
+			</nav>
+			<div class="sidebar-spacer"></div>
+		</aside>
+
+		<div class="main-area">
+			<header class="topbar">
+				<div class="breadcrumb">Laman utama <span aria-hidden="true">/</span> <strong id="breadcrumb-title">Cari kereta</strong></div>
+				<div class="topbar-actions">
+					<button class="secondary-button" id="back-button" type="button"><span aria-hidden="true">←</span> Kembali</button>
+					<button class="danger-button" id="delete-bookings-button" type="button" hidden>Padam</button>
+					<button class="user-area profile-trigger" id="profile-button" type="button" aria-label="Buka profil pengguna"><div class="user-copy"><strong id="user-name">Selamat datang</strong><span>Akaun sewaan anda</span></div><div class="avatar" id="user-avatar" aria-hidden="true">R</div></button>
+					<button class="secondary-button" id="logout-button" type="button">Log keluar</button>
+				</div>
+			</header>
+
+			<main class="content">
+				<section class="view active" id="fleet-view" aria-labelledby="page-title">
+					<div class="page-heading"><div><h1 id="page-title">Perjalanan bermula di sini.</h1><p>Pilih kereta yang sesuai, tetapkan tarikh, dan tempah dalam beberapa langkah.</p></div><div class="date-note" id="today-label"></div></div>
+
+					<form class="search-panel" id="search-form">
+						<div class="search-grid">
+							<div class="field"><label for="location-filter">Lokasi ambil</label><div class="field-control"><select id="location-filter"><option value="Semua lokasi">Semua lokasi</option><option>Bandaraya Melaka</option><option>Seremban</option><option>Putrajaya</option><option>Selangor</option><option>Kuala Lumpur</option><option>KLIA</option><option>Johor Bahru</option><option>Pulau Pinang</option><option>Kuantan</option><option>Besut</option><option>Kuala Terengganu</option></select><span class="chevron" aria-hidden="true">⌄</span></div></div>
+							<div class="field"><label for="start-date">Tarikh ambil</label><div class="field-control"><input id="start-date" type="date" required></div></div>
+							<div class="field"><label for="end-date">Tarikh pulang</label><div class="field-control"><input id="end-date" type="date" required></div></div>
+							<div class="field"><label for="category-filter">Jenis kereta</label><div class="field-control"><select id="category-filter"><option value="Semua">Semua jenis</option><option value="Kompak">Kompak</option><option value="Sedan">Sedan</option><option value="SUV">SUV</option><option value="Premium">Premium</option></select><span class="chevron" aria-hidden="true">⌄</span></div></div>
+							<button class="primary-button search-submit" type="submit"><span aria-hidden="true">⌕</span> Cari kereta</button>
+						</div>
+					</form>
+
+					<div class="stats-row" aria-label="Ringkasan armada">
+						<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 17h14l1-6-2-5H6l-2 5 1 6Z"/><path d="M4 12h16m-13 5v2m10-2v2"/></svg></div><div><div class="stat-value" id="available-count">0</div><div class="stat-label">Kereta tersedia</div></div></div>
+						<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="stat-value">24/7</div><div class="stat-label">Tempahan dalam talian</div></div></div>
+						<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3 5 6v5c0 4.6 2.8 8.1 7 10 4.2-1.9 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><div><div class="stat-value">MYR</div><div class="stat-label">Kadar sewaan harian</div></div></div>
+					</div>
+
+					<div class="section-heading">
+						<div><h2>Kereta untuk anda</h2><p id="result-count" aria-live="polite">Memuatkan senarai kereta</p></div>
+						<div class="filters" aria-label="Tapis kereta">
+							<button class="filter-chip active" type="button" data-category="Semua">Semua</button>
+							<button class="filter-chip" type="button" data-category="Kompak">Kompak</button>
+							<button class="filter-chip" type="button" data-category="Sedan">Sedan</button>
+							<button class="filter-chip" type="button" data-category="SUV">SUV</button>
+							<button class="filter-chip" type="button" data-category="Premium">Premium</button>
+							<select class="sort-select" id="sort-filter" aria-label="Susun kereta"><option value="recommended">Disyorkan</option><option value="price-low">Harga terendah</option><option value="price-high">Harga tertinggi</option><option value="rating">Penilaian tertinggi</option></select>
+						</div>
+					</div>
+					<div class="cars-grid" id="cars-grid"></div>
+				</section>
+
+				<section class="view" id="bookings-view" aria-labelledby="booking-page-title">
+					<div class="page-heading"><div><h1 id="booking-page-title">Tempahan saya</h1><p>Semak tempahan akan datang atau urus tempahan anda.</p></div></div>
+					<div class="booking-summary"><span>Jumlah rekod tempahan akaun ini</span><strong id="booking-count">0 tempahan</strong></div>
+					<div class="booking-list" id="booking-list"></div>
+					<template id="booking-item-template">
+						<article class="booking-item">
+							<div><div class="booking-car"><span data-car-name></span> <span class="status"></span></div><div class="booking-meta"></div></div>
+							<div><div class="booking-label">Tarikh sewaan</div><div class="booking-value" data-rental-dates></div></div>
+							<div><div class="booking-label">Lokasi ambil</div><div class="booking-value" data-pickup-location></div></div>
+							<div class="booking-actions"><strong></strong><button class="danger-button" type="button">Batalkan</button></div>
+						</article>
+					</template>
+				</section>
+
+				<section class="view" id="profile-view" aria-labelledby="profile-page-title">
+					<div class="page-heading"><div><h1 id="profile-page-title">Profil pengguna</h1><p>Maklumat akaun sewaan anda.</p></div></div>
+					<div class="profile-panel">
+						<div class="profile-header"><button class="avatar-button" id="profile-avatar-button" type="button" aria-label="Tukar gambar profil"><span id="profile-avatar" aria-hidden="true">R</span></button><input id="profile-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden><div><h2 id="profile-name">Pengguna</h2><p id="profile-email">-</p><p class="profile-image-note">Tekan ikon untuk tukar gambar</p></div></div>
+						<div class="profile-details"><div class="profile-field"><span>Nama penuh</span><strong id="profile-name-detail">-</strong></div><div class="profile-field"><span>Gmail / alamat e-mel</span><strong id="profile-email-detail">-</strong></div><div class="profile-field full"><span>Kata laluan</span><div class="profile-password-row"><strong id="profile-password-display">Belum ditetapkan</strong><button class="secondary-button profile-change-button" id="change-password-button" type="button">Tukar kata laluan</button></div></div></div>
+						<form class="profile-form" id="change-password-form" method="post" hidden>
+							<h3>Tukar kata laluan</h3>
+							<div class="form-field"><label for="current-password">Kata laluan semasa</label><input id="current-password" type="password" required autocomplete="current-password"></div>
+							<div class="form-field"><label for="new-password">Kata laluan baharu</label><input id="new-password" type="password" required minlength="8" autocomplete="new-password"></div>
+							<div class="form-field"><label for="confirm-new-password">Sahkan kata laluan baharu</label><input id="confirm-new-password" type="password" required minlength="8" autocomplete="new-password"></div>
+							<button class="primary-button" type="submit">Simpan kata laluan baharu</button>
+						</form>
+					</div>
+				</section>
+			</main>
+		</div>
+	</div>
+
+	<div class="modal-backdrop" id="booking-modal" role="presentation">
+		<section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+			<div class="modal-header"><div><h2 id="modal-title">Tempah kereta</h2><p id="modal-description">Lengkapkan butiran untuk menghantar permintaan tempahan.</p></div><button class="icon-button" id="close-modal" type="button" aria-label="Tutup borang tempahan"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+			<div class="modal-car"><img id="modal-car-image" src="" alt=""><div><strong id="modal-car-name"></strong><span id="modal-car-detail"></span></div></div>
+			<form id="booking-form" method="post">
+				<div class="form-grid">
+					<div class="form-field"><label for="customer-name">Nama penuh</label><input id="customer-name" maxlength="120" name="name" autocomplete="name" required minlength="2" placeholder="Nama seperti kad pengenalan"></div>
+					<div class="form-field"><label for="customer-phone">Nombor telefon</label><input id="customer-phone" maxlength="18" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Contoh: 0123456789"></div>
+					<div class="form-field full"><label for="customer-email">Alamat e-mel</label><input id="customer-email" maxlength="190" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+					<div class="form-field"><label for="booking-start">Tarikh ambil</label><input id="booking-start" name="start" type="date" required></div>
+					<div class="form-field"><label for="booking-end">Tarikh pulang</label><input id="booking-end" name="end" type="date" required></div>
+							<div class="form-field full"><label for="booking-location">Lokasi ambil</label><select id="booking-location" name="location" required><option>Bandaraya Melaka</option><option>Seremban</option><option>Putrajaya</option><option>Selangor</option><option>Kuala Lumpur</option><option>KLIA</option><option>Johor Bahru</option><option>Pulau Pinang</option><option>Kuantan</option><option>Besut</option><option>Kuala Terengganu</option></select></div>
+				</div>
+				<div class="price-breakdown" id="price-breakdown" aria-live="polite"></div>
+				<button class="primary-button modal-submit" type="submit">Hantar permintaan tempahan</button>
+				<p class="fine-print">Tiada bayaran diproses di laman ini. Pengesahan dan urusan bayaran dibuat bersama pihak penyewaan.</p>
+			</form>
+		</section>
+	</div>
+	<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+	<script>
+		(function () {
+			'use strict';
+
+			const authButtons = document.querySelectorAll('#auth-screen form button[type=submit]');
+			const authScreen = document.getElementById('auth-screen');
+			const appShell = document.getElementById('app-shell');
+			const loginForm = document.getElementById('login-form');
+			const registerForm = document.getElementById('register-form');
+			const authMessage = document.getElementById('auth-message');
+			const loginTab = document.getElementById('login-tab');
+			const registerTab = document.getElementById('register-tab');
+
+			async function apiRequest(action, payload) {
+				const response = await fetch('api.php?action=' + encodeURIComponent(action), {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(payload || {})
+				});
+				const result = await response.json().catch(() => ({}));
+				if (!response.ok || !Object.keys(result).length) {
+					throw new Error(result.error || 'Permintaan gagal.');
+				}
+				return result;
+			}
+			window.rodaApi = apiRequest;
+
+			function showMessage(text, isSuccess) {
+				authMessage.textContent = text;
+				authMessage.classList.toggle('success', Boolean(isSuccess));
+				authMessage.hidden = !text;
+			}
+
+			function setMode(mode) {
+				const isRegister = mode === 'register';
+				loginForm.hidden = isRegister;
+				registerForm.hidden = !isRegister;
+				loginTab.classList.toggle('active', !isRegister);
+				registerTab.classList.toggle('active', isRegister);
+				loginTab.setAttribute('aria-selected', String(!isRegister));
+				registerTab.setAttribute('aria-selected', String(isRegister));
+				document.getElementById('auth-title').textContent = isRegister ? 'Cipta akaun baharu' : 'Selamat datang';
+				document.getElementById('auth-subtitle').textContent = isRegister ? 'Daftar sekali untuk mengurus semua tempahan anda.' : 'Log masuk ke akaun Roda anda.';
+				showMessage('');
+			}
+
+			function activateAccount(user) {
+				window.rodaCurrentUser = { name: user.name, email: user.email };
+				authScreen.hidden = true;
+				appShell.hidden = false;
+				window.dispatchEvent(new CustomEvent('roda:authenticated', { detail: window.rodaCurrentUser }));
+			}
+
+			loginTab.addEventListener('click', function () { setMode('login'); });
+			registerTab.addEventListener('click', function () { setMode('register'); });
+
+			loginForm.addEventListener('submit', async function (event) {
+				event.preventDefault();
+				if (!loginForm.reportValidity()) return;
+				const submitButton = loginForm.querySelector('[type="submit"]');
+				const email = document.getElementById('login-email').value.trim().toLowerCase();
+				const password = document.getElementById('login-password').value;
+				submitButton.disabled = true;
+				try {
+					const result = await apiRequest('login', { email: email, password: password });
+					activateAccount(result.user);
+				} catch (error) {
+					showMessage(error.message || 'Log masuk tidak tersedia. Sila cuba lagi.');
+				} finally {
+					submitButton.disabled = false;
+				}
+			});
+
+			registerForm.addEventListener('submit', async function (event) {
+				event.preventDefault();
+				if (!registerForm.reportValidity()) return;
+				const name = document.getElementById('register-name').value.trim();
+				const email = document.getElementById('register-email').value.trim().toLowerCase();
+				const password = document.getElementById('register-password').value;
+				const confirmPassword = document.getElementById('register-confirm').value;
+				if (password !== confirmPassword) {
+					showMessage('Kata laluan dan pengesahannya tidak sepadan.');
+					document.getElementById('register-confirm').focus();
+					return;
+				}
+				const submitButton = registerForm.querySelector('[type="submit"]');
+				submitButton.disabled = true;
+				try {
+					const result = await apiRequest('register', { name: name, email: email, password: password });
+					activateAccount(result.user);
+				} catch (error) {
+					showMessage(error.message || 'Akaun tidak dapat disimpan dalam database.');
+				} finally {
+					submitButton.disabled = false;
+				}
+			});
+
+			window.addEventListener('roda:logout', function () {
+				authScreen.hidden = false;
+				appShell.hidden = true;
+				loginForm.reset();
+				registerForm.reset();
+				setMode('login');
+				document.getElementById('login-email').focus();
+			});
+
+			authButtons.forEach((button) => { button.disabled = true; });
+			apiRequest('me').then((result) => {
+				if (result.user) activateAccount(result.user);
+			}).catch(() => showMessage('Sesi tidak dapat disemak. Sila cuba log masuk.'))
+				.finally(() => authButtons.forEach((button) => { button.disabled = false; }));
+		})();
+	</script>
+
+	<script>
+		(function () {
+			'use strict';
+
+			const cars = [
+				{ id: 'axia', name: 'Perodua Axia', category: 'Kompak', seats: 5, transmission: 'Auto', fuel: 'Petrol', rating: 4.8, trips: 128, location: 'Kuala Lumpur', badge: 'Jimat minyak', image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1000&q=82', alt: 'Kereta kompak berwarna gelap di jalan raya' },
+				{ id: 'myvi', name: 'Perodua Myvi', category: 'Kompak', seats: 5, transmission: 'Auto', fuel: 'Petrol', rating: 4.9, trips: 214, location: 'Kuala Lumpur', badge: 'Pilihan ramai', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=82', alt: 'Kereta moden untuk perjalanan harian' },
+				{ id: 'city', name: 'Honda City', category: 'Sedan', seats: 5, transmission: 'Auto', fuel: 'Petrol', rating: 4.8, trips: 96, location: 'KLIA', badge: 'Selesa', image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=82', alt: 'Sedan moden berwarna merah' },
+				{ id: 'corolla', name: 'Toyota Corolla Altis', category: 'Sedan', seats: 5, transmission: 'Auto', fuel: 'Petrol', rating: 4.7, trips: 72, location: 'Johor Bahru', badge: 'Ruang luas', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=82', alt: 'Sedan untuk perjalanan jauh' },
+				{ id: 'x50', name: 'Proton X50', category: 'SUV', seats: 5, transmission: 'Auto', fuel: 'Petrol', rating: 4.9, trips: 143, location: 'Pulau Pinang', badge: 'Kegemaran keluarga', image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=82', alt: 'SUV moden dengan ruang penumpang luas' },
+				{ id: 'vellfire', name: 'Toyota Vellfire', category: 'Premium', seats: 7, transmission: 'Auto', fuel: 'Petrol', rating: 5.0, trips: 45, location: 'Kuala Lumpur', badge: 'Premium', image: 'https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1000&q=82', alt: 'Kenderaan premium untuk perjalanan bersama keluarga' }
+			];
+
+			const elements = {
+				fleetView: document.getElementById('fleet-view'),
+				bookingsView: document.getElementById('bookings-view'),
+				breadcrumb: document.getElementById('breadcrumb-title'),
+				grid: document.getElementById('cars-grid'),
+				resultCount: document.getElementById('result-count'),
+				availableCount: document.getElementById('available-count'),
+				bookingList: document.getElementById('booking-list'),
+				bookingCount: document.getElementById('booking-count'),
+				deleteButton: document.getElementById('delete-bookings-button'),
+				userName: document.getElementById('user-name'),
+				userAvatar: document.getElementById('user-avatar'),
+				profileView: document.getElementById('profile-view'),
+				profileAvatar: document.getElementById('profile-avatar'),
+				profileAvatarButton: document.getElementById('profile-avatar-button'),
+				profileImageInput: document.getElementById('profile-image-input'),
+				profileName: document.getElementById('profile-name'),
+				profileEmail: document.getElementById('profile-email'),
+				profileNameDetail: document.getElementById('profile-name-detail'),
+				profileEmailDetail: document.getElementById('profile-email-detail'),
+				profilePasswordDisplay: document.getElementById('profile-password-display'),
+				changePasswordButton: document.getElementById('change-password-button'),
+				changePasswordForm: document.getElementById('change-password-form'),
+				modal: document.getElementById('booking-modal'),
+				bookingForm: document.getElementById('booking-form'),
+				toast: document.getElementById('toast')
+			};
+
+			const catalogRequest = fetch('catalog.json').then((response) => {
+				if (!response.ok) throw new Error('Katalog tidak dapat dimuatkan.');
+				return response.json();
+			}).catch(() => null);
+			let catalog = null;
+			let unavailable = null;
+			let currentUser = null;
+			let bookings = [];
+			let selectedCategory = 'Semua';
+			let selectedCar = null;
+			let previousView = 'fleet-view';
+			let toastTimer;
+
+			async function loadBookings() {
+				try {
+					if (!currentUser || !window.rodaApi) return [];
+					const result = await window.rodaApi('bookings');
+					return Array.isArray(result.bookings) ? result.bookings : [];
+				} catch (error) {
+					showToast(error.message || 'Tempahan tidak dapat dimuatkan dari database.');
+					return [];
+				}
+			}
+
+			async function refreshAvailability() {
+				const account = currentUser;
+				const { start, end } = currentSearch();
+				if (!account || !catalog || !start || start < malaysiaToday() || dayCount(start, end) < 1
+					|| dayCount(start, end) > catalog.maxDays) return;
+				try {
+					const result = await window.rodaApi('availability', { start, end });
+					const latest = currentSearch();
+					if (account !== currentUser || start !== latest.start || end !== latest.end) return;
+					unavailable = { start, end, cars: new Set(result.unavailable) };
+					renderCars();
+				} catch (error) {
+					if (account === currentUser) showToast(error.message || 'Ketersediaan kereta tidak dapat disemak.');
+				}
+			}
+
+			function malaysiaToday() {
+				return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+			}
+
+			function nextDate(value, offset = 1) {
+				if (!value) return '';
+				const date = new Date(value + 'T00:00:00Z');
+				date.setUTCDate(date.getUTCDate() + offset);
+				return date.toISOString().slice(0, 10);
+			}
+
+			function dateFromInput(value) {
+				return new Date(value + 'T00:00:00Z');
+			}
+
+			function dayCount(start, end) {
+				return Math.round((dateFromInput(end) - dateFromInput(start)) / 86400000);
+			}
+
+			function formatDate(value) {
+				const date = dateFromInput(value);
+				if (Number.isNaN(date.getTime())) return '-';
+				return new Intl.DateTimeFormat('ms-MY', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+			}
+
+			function formatMoney(value) {
+				return new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR', maximumFractionDigits: 0 }).format(value);
+			}
+
+			function currentSearch() {
+				return {
+					location: document.getElementById('location-filter').value,
+					start: document.getElementById('start-date').value,
+					end: document.getElementById('end-date').value,
+					category: document.getElementById('category-filter').value
+				};
+			}
+
+			function isAvailable(car, start, end) {
+				if (unavailable && start === unavailable.start && end === unavailable.end && unavailable.cars.has(car.id)) return false;
+				return !bookings.some(function (booking) {
+					return booking.carId === car.id && booking.status !== 'Dibatalkan' && start < booking.end && end > booking.start;
+				});
+			}
+
+			function getFilteredCars() {
+				const search = currentSearch();
+				const category = search.category !== 'Semua' ? search.category : selectedCategory;
+				let filtered = cars.filter(function (car) {
+					const locationMatches = search.location === 'Semua lokasi' || car.location === search.location;
+					const categoryMatches = category === 'Semua' || car.category === category;
+					const datesAreValid = search.start && search.end && dayCount(search.start, search.end) > 0;
+					const availabilityMatches = !datesAreValid || isAvailable(car, search.start, search.end);
+					return locationMatches && categoryMatches && availabilityMatches;
+				});
+
+				const sort = document.getElementById('sort-filter').value;
+				if (sort === 'price-low') filtered.sort((a, b) => a.price - b.price);
+				if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price);
+				if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+				return filtered;
+			}
+
+			function carCard(car) {
+				return '<article class="car-card">' +
+					'<div class="car-photo"><img src="' + car.image + '" alt="' + car.alt + '" loading="lazy"><span class="car-badge">' + car.badge + '</span></div>' +
+					'<div class="car-body"><div class="car-title-line"><div><div class="car-title">' + car.name + '</div><div class="car-class">' + car.category + ' · ' + car.location + '</div></div><div class="car-price">' + formatMoney(car.price) + '<small>/ hari</small></div></div>' +
+					'<div class="car-specs"><span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m3-10a3 3 0 0 0 0-6m3 16v-2a6 6 0 0 0-4-5.7"/></svg>' + car.seats + ' tempat duduk</span><span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15M3 20h16M8 7h6v5H8zM17 8h2l2 3v6h-4"/></svg>' + car.transmission + '</span><span class="spec">⛽ ' + car.fuel + '</span></div>' +
+					'<div class="car-footer"><div class="rating"><strong>★ ' + car.rating.toFixed(1) + '</strong> (' + car.trips + ' sewaan)</div><button class="primary-button" type="button" data-book-car="' + car.id + '">Tempah</button></div></div></article>';
+			}
+
+			function renderCars() {
+				if (!catalog) return;
+				const filtered = getFilteredCars();
+				elements.availableCount.textContent = String(filtered.length).padStart(2, '0');
+				elements.resultCount.textContent = filtered.length + (filtered.length === 1 ? ' kereta tersedia untuk pilihan anda' : ' kereta tersedia untuk pilihan anda');
+				if (filtered.length === 0) {
+					elements.grid.innerHTML = '<div class="empty-state"><strong>Tiada kereta ditemui</strong>Cuba ubah lokasi, kategori atau tarikh pilihan anda.</div>';
+					return;
+				}
+				elements.grid.innerHTML = filtered.map(carCard).join('');
+				elements.grid.querySelectorAll('[data-book-car]').forEach(function (button) {
+					button.addEventListener('click', function () { openBooking(button.dataset.bookCar); });
+				});
+			}
+
+			function showToast(message) {
+				elements.toast.textContent = message;
+				elements.toast.classList.add('show');
+				clearTimeout(toastTimer);
+				toastTimer = setTimeout(function () { elements.toast.classList.remove('show'); }, 3200);
+			}
+
+			function updatePriceBreakdown() {
+				if (!selectedCar) return;
+				const start = document.getElementById('booking-start').value;
+				const end = document.getElementById('booking-end').value;
+				const days = start && end ? dayCount(start, end) : 0;
+				const total = days > 0 ? selectedCar.price * days : 0;
+				const deposit = Math.round(total * .2);
+				document.getElementById('price-breakdown').innerHTML =
+					'<div class="price-line"><span>Kadar sewaan (' + (days > 0 ? days : 0) + ' hari × ' + formatMoney(selectedCar.price) + ')</span><strong>' + formatMoney(total) + '</strong></div>' +
+					'<div class="price-line"><span>Deposit anggaran (20%)</span><strong>' + formatMoney(deposit) + '</strong></div>' +
+					'<div class="price-line total"><span>Jumlah sewaan</span><strong>' + formatMoney(total) + '</strong></div>';
+			}
+
+			function openBooking(carId) {
+				selectedCar = cars.find(function (car) { return car.id === carId; });
+				if (!selectedCar) return;
+				const search = currentSearch();
+				const today = malaysiaToday();
+				const start = search.start >= today ? search.start : today;
+				const defaultEnd = nextDate(start);
+				document.getElementById('modal-car-name').textContent = selectedCar.name;
+				document.getElementById('modal-car-detail').textContent = selectedCar.category + ' · ' + selectedCar.seats + ' tempat duduk · ' + formatMoney(selectedCar.price) + ' sehari';
+				document.getElementById('modal-car-image').src = selectedCar.image;
+				document.getElementById('modal-car-image').alt = selectedCar.alt;
+				document.getElementById('booking-start').min = today;
+				document.getElementById('booking-end').min = nextDate(start);
+				document.getElementById('booking-start').value = start;
+				document.getElementById('booking-end').value = search.end > start ? search.end : defaultEnd;
+				document.getElementById('booking-location').value = search.location !== 'Semua lokasi' ? search.location : selectedCar.location;
+				updatePriceBreakdown();
+				elements.modal.classList.add('open');
+				document.body.style.overflow = 'hidden';
+				document.getElementById('customer-name').focus();
+			}
+
+			function closeBooking() {
+				elements.modal.classList.remove('open');
+				document.body.style.overflow = '';
+				selectedCar = null;
+			}
+
+			function renderBookings() {
+				elements.bookingCount.textContent = bookings.length + (bookings.length === 1 ? ' tempahan' : ' tempahan');
+				elements.deleteButton.disabled = bookings.length === 0;
+				if (!bookings.length) {
+					elements.bookingList.innerHTML = '<div class="no-bookings"><h2>Belum ada tempahan</h2><p>Tempahan yang anda buat akan dipaparkan di sini.</p><button class="primary-button" type="button" data-find-cars>Cari kereta</button></div>';
+					elements.bookingList.querySelector('[data-find-cars]').addEventListener('click', function () { setView('fleet-view'); });
+					return;
+				}
+
+				const template = document.getElementById('booking-item-template');
+				elements.bookingList.replaceChildren(...bookings.map(function (booking) {
+					const card = template.content.firstElementChild.cloneNode(true);
+					const car = cars.find((item) => item.id === booking.carId);
+					const status = card.querySelector('.status');
+					const cancelled = booking.status === 'Dibatalkan';
+					card.querySelector('[data-car-name]').textContent = car ? car.name : 'Kereta';
+					status.textContent = booking.status;
+					status.classList.toggle('cancelled', cancelled);
+					card.querySelector('.booking-meta').textContent = 'Rujukan ' + booking.reference;
+					card.querySelector('[data-rental-dates]').textContent = formatDate(booking.start) + ' – ' + formatDate(booking.end);
+					card.querySelector('[data-pickup-location]').textContent = booking.location;
+					card.querySelector('.booking-actions strong').textContent = formatMoney(booking.total);
+					const cancelButton = card.querySelector('button');
+					cancelButton.hidden = cancelled;
+					cancelButton.addEventListener('click', () => cancelBooking(booking.id));
+					return card;
+				}));
+			}
+
+			async function cancelBooking(id) {
+				const account = currentUser;
+				const booking = bookings.find(function (item) { return item.id === id; });
+				if (!booking || booking.status === 'Dibatalkan') return;
+				if (!window.confirm('Batalkan permintaan tempahan ' + booking.reference + '?')) return;
+				try {
+					await window.rodaApi('cancel-booking', { id: id });
+					if (account !== currentUser) return;
+					booking.status = 'Dibatalkan';
+					unavailable = null;
+					refreshAvailability();
+				} catch (error) {
+					showToast(error.message || 'Tempahan tidak dapat dibatalkan.');
+					return;
+				}
+				renderBookings();
+				renderCars();
+				showToast('Tempahan telah dibatalkan.');
+			}
+
+			async function updateAccountDisplay() {
+				const account = currentUser;
+				const name = account ? account.name : 'Pengguna';
+				const email = currentUser ? currentUser.email : '-';
+				const initial = name.trim().charAt(0).toUpperCase() || 'R';
+				let profile = null;
+				try {
+					if (currentUser) profile = (await window.rodaApi('profile')).profile;
+				} catch (error) {
+					showToast(error.message || 'Profil tidak dapat dimuatkan.');
+				}
+				if (account !== currentUser) return;
+				elements.userName.textContent = name;
+				elements.userAvatar.replaceChildren();
+				elements.profileAvatarButton.replaceChildren();
+				const savedImage = profile && profile.avatar ? profile.avatar : '';
+				if (/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(savedImage)) {
+					const image = document.createElement('img');
+					image.src = savedImage;
+					image.alt = 'Gambar profil';
+					elements.userAvatar.appendChild(image.cloneNode());
+					elements.profileAvatarButton.appendChild(image);
+				} else {
+					elements.userAvatar.textContent = initial;
+					elements.profileAvatar.textContent = initial;
+					elements.profileAvatarButton.appendChild(elements.profileAvatar);
+				}
+				elements.profileName.textContent = name;
+				elements.profileEmail.textContent = email;
+				elements.profileNameDetail.textContent = name;
+				elements.profileEmailDetail.textContent = email;
+				elements.profilePasswordDisplay.textContent = '••••••••';
+			}
+
+			function setView(viewId) {
+				const isBookings = viewId === 'bookings-view';
+				const isProfile = viewId === 'profile-view';
+				elements.deleteButton.hidden = !isBookings;
+				elements.fleetView.classList.toggle('active', !isBookings);
+				elements.bookingsView.classList.toggle('active', isBookings);
+				elements.profileView.classList.toggle('active', isProfile);
+				elements.fleetView.classList.toggle('active', viewId === 'fleet-view');
+				elements.breadcrumb.textContent = isBookings ? 'Tempahan saya' : (isProfile ? 'Profil pengguna' : 'Cari kereta');
+				document.querySelectorAll('[data-view-target]').forEach(function (button) {
+					const active = button.dataset.viewTarget === viewId;
+					button.classList.toggle('active', active);
+					button.setAttribute('aria-current', active ? 'page' : 'false');
+				});
+				if (isBookings) renderBookings();
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			}
+
+			function setDefaultDates() {
+				const today = malaysiaToday();
+				document.getElementById('start-date').min = today;
+				document.getElementById('end-date').min = nextDate(today);
+				document.getElementById('start-date').value = nextDate(today);
+				document.getElementById('end-date').value = nextDate(today, 2);
+				document.getElementById('today-label').textContent = new Intl.DateTimeFormat('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+			}
+
+			document.querySelectorAll('[data-view-target]').forEach(function (button) {
+				button.addEventListener('click', function () { setView(button.dataset.viewTarget); });
+			});
+
+			window.addEventListener('roda:authenticated', async function (event) {
+				const account = event.detail;
+				currentUser = account;
+				setView('fleet-view');
+				updateAccountDisplay();
+				const [loadedBookings, loadedCatalog] = await Promise.all([loadBookings(), catalogRequest]);
+				if (currentUser !== account) return;
+				bookings = loadedBookings;
+				catalog = loadedCatalog;
+				renderBookings();
+				if (!catalog) {
+					elements.resultCount.textContent = 'Katalog tidak dapat dimuatkan. Sila muat semula laman.';
+					return;
+				}
+				cars.forEach((car) => { car.price = catalog.rates[car.id]; });
+				renderCars();
+				refreshAvailability();
+			});
+
+			window.addEventListener('roda:logout', function () {
+				closeBooking();
+				currentUser = null;
+				bookings = [];
+				unavailable = null;
+				elements.bookingForm.reset();
+				elements.changePasswordForm.reset();
+				elements.changePasswordForm.hidden = true;
+				renderBookings();
+				updateAccountDisplay();
+			});
+
+			document.getElementById('logout-button').addEventListener('click', async function () {
+				try {
+					await window.rodaApi('logout');
+					window.rodaCurrentUser = null;
+					window.dispatchEvent(new Event('roda:logout'));
+				} catch (error) {
+					showToast(error.message || 'Log keluar gagal. Sila cuba lagi.');
+				}
+			});
+
+			document.getElementById('profile-button').addEventListener('click', function () {
+				previousView = elements.bookingsView.classList.contains('active') ? 'bookings-view' : 'fleet-view';
+				updateAccountDisplay();
+				setView('profile-view');
+			});
+
+			elements.profileAvatarButton.addEventListener('click', function () {
+				elements.profileImageInput.click();
+			});
+
+			elements.profileImageInput.addEventListener('change', function () {
+				const file = this.files && this.files[0];
+				if (!file || !currentUser) return;
+				this.value = '';
+				const account = currentUser;
+				if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1499982) {
+					showToast('Pilih gambar PNG, JPEG atau WebP yang sah dan tidak melebihi 1.5 MB.');
+					return;
+				}
+				const reader = new FileReader();
+				reader.addEventListener('load', async function () {
+					if (currentUser !== account) return;
+					try {
+						await window.rodaApi('avatar', { avatar: reader.result });
+						await updateAccountDisplay();
+						showToast('Gambar profil berjaya dikemas kini.');
+					} catch (error) {
+						showToast(error.message || 'Gambar tidak dapat disimpan.');
+					}
+				});
+				reader.addEventListener('error', () => showToast('Gambar tidak dapat dibaca.'));
+				reader.readAsDataURL(file);
+			});
+
+			elements.changePasswordButton.addEventListener('click', function () {
+				elements.changePasswordForm.hidden = !elements.changePasswordForm.hidden;
+				if (!elements.changePasswordForm.hidden) document.getElementById('current-password').focus();
+			});
+
+			elements.changePasswordForm.addEventListener('submit', async function (event) {
+				event.preventDefault();
+				if (!currentUser || !elements.changePasswordForm.reportValidity()) return;
+				const currentPassword = document.getElementById('current-password').value;
+				const newPassword = document.getElementById('new-password').value;
+				const confirmPassword = document.getElementById('confirm-new-password').value;
+				if (newPassword !== confirmPassword) {
+					showToast('Pengesahan kata laluan baharu tidak sepadan.');
+					return;
+				}
+				try {
+					await window.rodaApi('change-password', { currentPassword: currentPassword, newPassword: newPassword });
+					elements.changePasswordForm.reset();
+					elements.changePasswordForm.hidden = true;
+					showToast('Kata laluan berjaya ditukar.');
+				} catch (error) {
+					showToast(error.message || 'Kata laluan tidak dapat dikemas kini.');
+				}
+			});
+
+			document.getElementById('back-button').addEventListener('click', function () {
+				if (elements.profileView.classList.contains('active')) {
+					setView(previousView);
+				} else if (elements.bookingsView.classList.contains('active')) {
+					setView('fleet-view');
+				} else {
+					showToast('Anda sudah berada di halaman utama.');
+				}
+			});
+
+				elements.deleteButton.addEventListener('click', async function () {
+				if (!bookings.length) return;
+				const account = currentUser;
+				if (!window.confirm('Padam semua rekod tempahan untuk akaun ini? Tindakan ini tidak boleh dipulihkan.')) return;
+					try {
+						await window.rodaApi('delete-bookings');
+						if (account !== currentUser) return;
+						bookings = [];
+						unavailable = null;
+						refreshAvailability();
+					} catch (error) {
+						showToast(error.message || 'Tempahan tidak dapat dipadam.');
+						return;
+					}
+				renderBookings();
+				renderCars();
+				showToast('Semua rekod tempahan telah dipadam.');
+			});
+
+			document.getElementById('search-form').addEventListener('submit', function (event) {
+				event.preventDefault();
+				const search = currentSearch();
+				const today = malaysiaToday();
+				if (!catalog || !search.start || !search.end || search.start < today || dayCount(search.start, search.end) < 1 || dayCount(search.start, search.end) > catalog.maxDays) {
+					showToast('Pilih tarikh ambil dan pulang yang sah.');
+					return;
+				}
+				selectedCategory = search.category;
+				document.querySelectorAll('.filter-chip').forEach(function (button) {
+					button.classList.toggle('active', button.dataset.category === selectedCategory);
+				});
+				renderCars();
+				refreshAvailability();
+			});
+
+			document.querySelectorAll('.filter-chip').forEach(function (button) {
+				button.addEventListener('click', function () {
+					selectedCategory = button.dataset.category;
+					document.getElementById('category-filter').value = selectedCategory;
+					document.querySelectorAll('.filter-chip').forEach(function (chip) { chip.classList.toggle('active', chip === button); });
+					renderCars();
+				});
+			});
+
+			document.getElementById('sort-filter').addEventListener('change', renderCars);
+			document.getElementById('location-filter').addEventListener('change', renderCars);
+			document.getElementById('category-filter').addEventListener('change', function () {
+				selectedCategory = this.value;
+				document.querySelectorAll('.filter-chip').forEach(function (button) { button.classList.toggle('active', button.dataset.category === selectedCategory); });
+				renderCars();
+			});
+
+			document.getElementById('start-date').addEventListener('change', function () {
+				const nextDay = nextDate(this.value);
+				document.getElementById('end-date').min = nextDay;
+				if (document.getElementById('end-date').value < nextDay) document.getElementById('end-date').value = nextDay;
+			});
+
+			document.getElementById('booking-start').addEventListener('change', function () {
+				const nextDay = nextDate(this.value);
+				document.getElementById('booking-end').min = nextDay;
+				if (document.getElementById('booking-end').value < nextDay) document.getElementById('booking-end').value = nextDay;
+				updatePriceBreakdown();
+			});
+			document.getElementById('booking-end').addEventListener('change', updatePriceBreakdown);
+			document.getElementById('close-modal').addEventListener('click', closeBooking);
+			elements.modal.addEventListener('click', function (event) { if (event.target === elements.modal) closeBooking(); });
+			document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && elements.modal.classList.contains('open')) closeBooking(); });
+
+			elements.bookingForm.addEventListener('submit', async function (event) {
+				event.preventDefault();
+				if (!selectedCar || !catalog || !elements.bookingForm.reportValidity()) return;
+				const values = new FormData(elements.bookingForm);
+				if (!/^[0-9+() -]{8,18}$/.test(values.get('phone').trim()) || values.get('phone').replace(/[^0-9]/g, '').length < 8) {
+					showToast('Masukkan nombor telefon yang sah (8 hingga 18 aksara).');
+					document.getElementById('customer-phone').focus();
+					return;
+				}
+				const start = values.get('start');
+				const end = values.get('end');
+				const days = dayCount(start, end);
+				if (days < 1 || days > catalog.maxDays) {
+					showToast('Pilih tarikh sah untuk sewaan 1 hingga ' + catalog.maxDays + ' hari.');
+					return;
+				}
+				if (start < malaysiaToday()) {
+					showToast('Tarikh ambil tidak boleh pada masa lalu.');
+					return;
+				}
+				if (!isAvailable(selectedCar, start, end)) {
+					closeBooking();
+					showToast('Kereta ini baru sahaja ditempah untuk tarikh tersebut.');
+					renderCars();
+					return;
+				}
+				const account = currentUser;
+				const submitButton = elements.bookingForm.querySelector('[type=submit]');
+				let reference;
+				submitButton.disabled = true;
+				try {
+					const result = await window.rodaApi('create-booking', {
+						carId: selectedCar.id,
+						name: values.get('name').trim(),
+						phone: values.get('phone').trim(),
+						email: values.get('email').trim(),
+						location: values.get('location'),
+						start: start,
+						end: end
+					});
+					if (account !== currentUser) return;
+					reference = result.reference;
+					const loadedBookings = await loadBookings();
+					if (account !== currentUser) return;
+					bookings = loadedBookings;
+				} catch (error) {
+					showToast(error.message || 'Tempahan tidak dapat disimpan dalam database.');
+					refreshAvailability();
+					return;
+				} finally {
+					submitButton.disabled = false;
+				}
+				closeBooking();
+				elements.bookingForm.reset();
+				renderCars();
+				renderBookings();
+				setView('bookings-view');
+				showToast('Permintaan dihantar. Rujukan: ' + reference);
+			});
+
+			document.getElementById('booking-start').min = malaysiaToday();
+			setDefaultDates();
+		})();
+	</script>
+</body>
+</html>

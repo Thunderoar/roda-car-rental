@@ -1,0 +1,12 @@
+{
+  "rates": {
+    "axia": 95,
+    "myvi": 120,
+    "city": 185,
+    "corolla": 230,
+    "x50": 260,
+    "vellfire": 520
+  },
+  "locations": ["Bandaraya Melaka", "Seremban", "Putrajaya", "Selangor", "Kuala Lumpur", "KLIA", "Johor Bahru", "Pulau Pinang", "Kuantan", "Besut", "Kuala Terengganu"],
+  "maxDays": 255
+}
