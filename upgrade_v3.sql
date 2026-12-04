@@ -1,0 +1,10 @@
+USE roda_rental;
+CREATE TABLE IF NOT EXISTS vehicles (id VARCHAR(40) PRIMARY KEY,name VARCHAR(120) NOT NULL,category VARCHAR(30) NOT NULL,price DECIMAL(10,2) NOT NULL,seats INT NOT NULL,transmission VARCHAR(20) NOT NULL,fuel VARCHAR(20) NOT NULL,location VARCHAR(255) NOT NULL,plate VARCHAR(30) UNIQUE NULL,year INT NULL,colour VARCHAR(40) NOT NULL DEFAULT '',mileage INT NOT NULL DEFAULT 0,description VARCHAR(500) NOT NULL DEFAULT '',image MEDIUMTEXT NULL,status ENUM('Available','Maintenance','Unavailable') NOT NULL DEFAULT 'Available',archived TINYINT NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS vehicle_activity_logs (id INT AUTO_INCREMENT PRIMARY KEY,car_id VARCHAR(40) NOT NULL,actor_id INT UNSIGNED NOT NULL,action VARCHAR(40) NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS vehicle_maintenance (id INT AUTO_INCREMENT PRIMARY KEY,car_id VARCHAR(40) NOT NULL,notes VARCHAR(500) NOT NULL,actor_id INT UNSIGNED NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+INSERT IGNORE INTO vehicles(id,name,category,price,seats,transmission,fuel,location) VALUES('axia','Perodua Axia','Kompak','95','5','Auto','Petrol','Kuala Lumpur');
+INSERT IGNORE INTO vehicles(id,name,category,price,seats,transmission,fuel,location) VALUES('myvi','Perodua Myvi','Kompak','120','5','Auto','Petrol','Kuala Lumpur');
+INSERT IGNORE INTO vehicles(id,name,category,price,seats,transmission,fuel,location) VALUES('city','Honda City','Sedan','185','5','Auto','Petrol','KLIA');
+INSERT IGNORE INTO vehicles(id,name,category,price,seats,transmission,fuel,location) VALUES('corolla','Toyota Corolla Altis','Sedan','230','5','Auto','Petrol','Johor Bahru');
+INSERT IGNORE INTO vehicles(id,name,category,price,seats,transmission,fuel,location) VALUES('x50','Proton X50','SUV','260','5','Auto','Petrol','Pulau Pinang');
+INSERT IGNORE INTO vehicles(id,name,category,price,seats,transmission,fuel,location) VALUES('vellfire','Toyota Vellfire','Premium','520','7','Auto','Petrol','Kuala Lumpur');

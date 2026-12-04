@@ -1,0 +1,222 @@
+<?php
+declare(strict_types=1);
+ob_start();
+ini_set("display_errors", "0");
+session_start();
+header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/config.php';
+function respond(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    if (ob_get_level()) ob_clean();
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+    exit;
+}
+function input(): array
+{
+    $payload = json_decode(file_get_contents('php://input'), true);
+    return is_array($payload) ? $payload : $_POST;
+}
+function requiredString(array $data, string $key): string
+{
+    $value = trim((string)($data[$key] ?? ''));
+    if ($value === '') {
+        respond(['error' => 'Maklumat ' . $key . ' diperlukan.'], 422);
+    }
+    return $value;
+}
+function user(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+function requireUser(): array
+{
+    $currentUser = user();
+    if (!$currentUser) {
+        respond(['error' => 'Sesi telah tamat. Sila log masuk semula.'], 401);
+    }
+    return $currentUser;
+}
+function uuid(): string
+{
+    $bytes = random_bytes(16);
+    $bytes[6] = chr(ord($bytes[6]) & 0x0f | 0x40);
+    $bytes[8] = chr(ord($bytes[8]) & 0x3f | 0x80);
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+}
+try {
+    $action = $_GET['action'] ?? '';
+    $data = input();
+    if ($action === 'admin-fleet-save' && empty($data) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0)>0) respond(['error'=>'Empty request. Check PHP post_max_size.'],422);
+    $pdo = db();
+    if ($action === 'fleet') {
+        respond(['vehicles'=>$pdo->query("SELECT v.id,v.name,v.category,v.price,v.seats,v.transmission,v.fuel,v.location,v.image,v.status,v.archived,(SELECT COUNT(*) FROM bookings b WHERE b.car_id=v.id AND b.status='Selesai') AS trips FROM vehicles v")->fetchAll(),'locations'=>$pdo->query('SELECT * FROM vehicle_locations')->fetchAll()]);
+    }
+    if ($action === 'vehicle-locations') {
+        respond(['locations'=>$pdo->query('SELECT * FROM vehicle_locations')->fetchAll()]);
+    }
+    if ($action === 'register') {
+        $name = requiredString($data, 'name');
+        $email = strtolower(requiredString($data, 'email'));
+        $password = (string)($data['password'] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
+            respond(['error' => 'E-mel atau kata laluan tidak sah.'], 422);
+        }
+        $statement = $pdo->prepare('INSERT INTO accounts (name, email, password_hash) VALUES (?, ?, ?)');
+        try {
+            $statement->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+        } catch (PDOException $exception) {
+            if ($exception->errorInfo[1] === 1062) {
+                respond(['error' => 'E-mel ini sudah mempunyai akaun.'], 409);
+            }
+            throw $exception;
+        }
+        $id = (int)$pdo->lastInsertId();
+        session_regenerate_id(true);
+        unset($_SESSION['admin_user']);
+        $_SESSION['user'] = ['id' => $id, 'name' => $name, 'email' => $email];
+        respond(['user' => $_SESSION['user']]);
+    }
+    if ($action === 'login' || $action === 'admin-login') {
+        $email = strtolower(requiredString($data, 'email'));
+        $password = (string)($data['password'] ?? '');
+        $statement = $pdo->prepare('SELECT id, name, email, password_hash FROM accounts WHERE email = ? LIMIT 1');
+        $statement->execute([$email]);
+        $account = $statement->fetch();
+        if (!$account || !password_verify($password, $account['password_hash'])) {
+            respond(['error' => 'E-mel atau kata laluan tidak tepat.'], 401);
+        }
+        if ($action === 'admin-login') {
+            $check=$pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
+            $check->execute([$account['id'],$account['id']]);
+            if (!$check->fetchColumn()) respond(['error'=>'Admin access required'],403);
+            session_regenerate_id(true);
+            $_SESSION['admin_user']=['id'=>(int)$account['id'],'name'=>$account['name'],'email'=>$account['email']];
+            $_SESSION['user']=$_SESSION['admin_user'];
+            respond(['ok'=>true]);
+        }
+        session_regenerate_id(true);
+        unset($_SESSION['admin_user']);
+        $_SESSION['user'] = ['id' => (int)$account['id'], 'name' => $account['name'], 'email' => $account['email']];
+        $check=$pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
+        $check->execute([$account['id'],$account['id']]);
+        respond(['user' => $_SESSION['user'], 'admin' => (bool)$check->fetchColumn()]);
+    }
+    if ($action === 'logout') {
+        $_SESSION = [];
+        session_destroy();
+        respond(['ok' => true]);
+    }
+    if ($action === 'me') {
+        $u=user();
+        $admin=false;
+        if ($u) {
+            $q=$pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
+            $q->execute([$u['id'],$u['id']]);
+            $admin=(bool)$q->fetchColumn();
+        }
+        respond(['user'=>$u,'admin'=>$admin]);
+    }
+    if ($action === 'admin-logout') {
+        $_SESSION=[];
+        session_destroy();
+        respond(['ok'=>true]);
+    }
+    if (str_starts_with($action,'admin-')) {
+        $currentUser=user();
+        if (!$currentUser) respond(['error'=>'Admin login required'],401);
+    } else {
+        $currentUser = requireUser();
+    }
+    require_once __DIR__ . '/modules.php';
+    modules($pdo, $currentUser, $action, $data);
+    if ($action === 'profile') {
+        $statement = $pdo->prepare('SELECT name, email, avatar FROM accounts WHERE id = ?');
+        $statement->execute([$currentUser['id']]);
+        respond(['profile' => $statement->fetch()]);
+    }
+    if ($action === 'avatar') {
+        $avatar = (string)($data['avatar'] ?? '');
+        if ($avatar !== '' && (!str_starts_with($avatar, 'data:image/') || strlen($avatar) > 2000000)) {
+            respond(['error' => 'Gambar tidak sah atau terlalu besar.'], 422);
+        }
+        $statement = $pdo->prepare('UPDATE accounts SET avatar = ? WHERE id = ?');
+        $statement->execute([$avatar ?: null, $currentUser['id']]);
+        respond(['ok' => true]);
+    }
+    if ($action === 'change-password') {
+        $currentPassword = (string)($data['currentPassword'] ?? '');
+        $newPassword = (string)($data['newPassword'] ?? '');
+        if (strlen($newPassword) < 8) {
+            respond(['error' => 'Kata laluan baharu mestilah sekurang-kurangnya 8 aksara.'], 422);
+        }
+        $statement = $pdo->prepare('SELECT password_hash FROM accounts WHERE id = ?');
+        $statement->execute([$currentUser['id']]);
+        $account = $statement->fetch();
+        if (!$account || !password_verify($currentPassword, $account['password_hash'])) {
+            respond(['error' => 'Kata laluan semasa tidak tepat.'], 401);
+        }
+        $statement = $pdo->prepare('UPDATE accounts SET password_hash = ? WHERE id = ?');
+        $statement->execute([password_hash($newPassword, PASSWORD_DEFAULT), $currentUser['id']]);
+        respond(['ok' => true]);
+    }
+    if ($action === 'bookings') {
+        $statement = $pdo->prepare('SELECT id, reference_code AS reference, car_id AS carId, name, phone, email, location, start_date AS start, end_date AS end, days, total, status, created_at AS createdAt FROM bookings WHERE user_id = ? ORDER BY created_at DESC');
+        $statement->execute([$currentUser['id']]);
+        respond(['bookings' => $statement->fetchAll()]);
+    }
+    if ($action === 'create-booking') {
+        $carId = requiredString($data, 'carId');
+        $name = requiredString($data, 'name');
+        $phone = requiredString($data, 'phone');
+        $email = strtolower(requiredString($data, 'email'));
+        $location = requiredString($data, 'location');
+        $start = requiredString($data, 'start');
+        $end = requiredString($data, 'end');
+        $days = (int)($data['days'] ?? 0);
+        $pdo->beginTransaction();
+        $v=$pdo->prepare('SELECT price,status,archived,location FROM vehicles WHERE id=? FOR UPDATE');
+        $v->execute([$carId]);
+        $vehicle=$v->fetch();
+        $rates=$vehicle&&$vehicle['status']==='Available'&&!$vehicle['archived']?[$carId=>$vehicle['price']]:[];
+        if($vehicle) $location=$vehicle['location'];
+        $a=DateTimeImmutable::createFromFormat('!Y-m-d',$start);
+        $z=DateTimeImmutable::createFromFormat('!Y-m-d',$end);
+        if(!$a||!$z||$a->format('Y-m-d')!==$start||$z->format('Y-m-d')!==$end||$start<date('Y-m-d')||!isset($rates[$carId]))respond(['error'=>'Invalid dates or vehicle'],422);
+        $days=(int)$a->diff($z)->format('%r%a');
+        $total=$days*$rates[$carId];
+        if($days>255)respond(['error'=>'Rental too long'],422);
+        if ($days < 1 || $total < 0 || $start >= $end) {
+            respond(['error' => 'Maklumat tempahan tidak sah.'], 422);
+        }
+        $conflict = $pdo->prepare("SELECT COUNT(*) FROM bookings WHERE car_id = ? AND status NOT IN ('Dibatalkan','Ditolak','Selesai') AND start_date < ? AND end_date > ?");
+        $conflict->execute([$carId, $end, $start]);
+        if ((int)$conflict->fetchColumn() > 0) {
+            respond(['error' => 'Kereta ini telah ditempah untuk tarikh tersebut.'], 409);
+        }
+        $reference = 'RD-' . strtoupper(bin2hex(random_bytes(6)));
+        $statement = $pdo->prepare('INSERT INTO bookings (id, user_id, reference_code, car_id, name, phone, email, location, start_date, end_date, days, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $statement->execute([uuid(), $currentUser['id'], $reference, $carId, $name, $phone, $email, $location, $start, $end, $days, $total]);
+        $pdo->commit();
+        respond(['reference' => $reference]);
+    }
+    if ($action === 'cancel-booking') {
+        $id = requiredString($data, 'id');
+        $statement = $pdo->prepare("UPDATE bookings SET status = 'Dibatalkan' WHERE id = ? AND user_id = ? AND status = 'Menunggu pengesahan'");
+        $statement->execute([$id, $currentUser['id']]);
+        respond(['ok' => true]);
+    }
+    if ($action === 'delete-bookings') {
+        $statement = $pdo->prepare("DELETE FROM bookings WHERE user_id = ? AND status IN ('Dibatalkan','Ditolak')");
+        $statement->execute([$currentUser['id']]);
+        respond(['ok' => true]);
+    }
+    respond(['error' => 'Tindakan API tidak dikenali.'], 404);
+} catch (Throwable $exception) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    error_log($exception->getMessage());
+    if (isset($action) && str_starts_with($action, 'admin-fleet-')) {
+        respond(['error' => 'Vehicle operation failed. SQL/PHP error code: '.$exception->getCode().'. Check Apache error.log for details.'], 500);
+    }
+    respond(['error' => 'Ralat pelayan. Pastikan database telah diimport dan konfigurasi betul.'], 500);
+}
