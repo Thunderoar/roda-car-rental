@@ -714,7 +714,7 @@ function extra(s) { if (active === 4) {
 } let f = el('form', undefined, s), n = field(f, t('Nama staf', 'Staff name'), 'text'), e = field(f, 'Email', 'email'), p = field(f, t('Kata laluan', 'Password'), 'password'); p.minLength = 8; el('button', t('Cipta staf', 'Create staff'), f); f.onsubmit = x => { x.preventDefault(); run('admin-staff-create', { name: n.value, email: e.value, password: p.value }); }; for (let a of data.employees) {
     let r = row(s, a.name + ' · ' + a.email);
     button(r, Number(a.active) ? t('Nyahaktif', 'Disable') : t('Aktifkan', 'Enable'), () => run('admin-staff-toggle', { id: a.id, active: !Number(a.active) }));
-} el('h3', 'DuitNow QR', s); if (data.qr) {
+} el('h3', t('Tetapan pembayaran','Payment settings'), s); let bank=el('textarea',undefined,s); bank.value=data.bank||''; bank.placeholder=t('Nama bank, nama pemegang dan nombor akaun','Bank name, account holder and account number'); bank.maxLength=500; bank.rows=4; bank.style.cssText='display:block;width:100%;max-width:500px;margin:12px 0'; button(s,t('Simpan maklumat bank','Save bank details'),()=>run('admin-bank',{bank:bank.value})); el('h3', 'DuitNow QR', s); if (data.qr) {
     let img = el('img', undefined, s);
     img.src = data.qr;
     img.style.maxWidth = '180px';

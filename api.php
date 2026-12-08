@@ -196,14 +196,31 @@ try {
         }
         $reference = 'RD-' . strtoupper(bin2hex(random_bytes(6)));
         $statement = $pdo->prepare('INSERT INTO bookings (id, user_id, reference_code, car_id, name, phone, email, location, start_date, end_date, days, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $statement->execute([uuid(), $currentUser['id'], $reference, $carId, $name, $phone, $email, $location, $start, $end, $days, $total]);
+        $licence = requiredString($data, 'licence');
+        $expiry = requiredString($data, 'expiry');
+        $expiryDate = DateTimeImmutable::createFromFormat('!Y-m-d', $expiry);
+        if (strlen($licence)>80 || !$expiryDate || $expiryDate->format('Y-m-d')!==$expiry || $expiry<$end) respond(['error'=>'Invalid licence or expiry'],422);
+        $method = $data['method'] ?? '';
+        $receipt = $data['receipt'] ?? '';
+        if (!in_array($method,['QR','Cash','Bank'],true)) respond(['error'=>'Invalid method'],422);
+        if ($method==='QR' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn())) respond(['error'=>'QR not configured or receipt missing'],422);
+        if ($method==='Bank' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn())) respond(['error'=>'Bank not configured or receipt missing'],422);
+        $payRef = $method==='Cash' ? 'CASH-'.bin2hex(random_bytes(10)) : requiredString($data,'reference');
+        if(strlen($payRef)>100) respond(['error'=>'Invalid payment reference'],422);
+        $bookingId=uuid();
+        $statement->execute([$bookingId, $currentUser['id'], $reference, $carId, $name, $phone, $email, $location, $start, $end, $days, $total]);
+        $v=$pdo->prepare("INSERT INTO verification(user_id,licence,expiry) VALUES(?,?,?) ON DUPLICATE KEY UPDATE status=IF(licence=VALUES(licence) AND expiry=VALUES(expiry) AND status='Approved','Approved','Pending'),licence=VALUES(licence),expiry=VALUES(expiry)");
+        $v->execute([$currentUser['id'],$licence,$expiry]);
+        $pdo->prepare('INSERT INTO payments(booking_id,amount,reference) VALUES(?,?,?)')->execute([$bookingId,$total,$payRef]);
+        $pdo->prepare('INSERT INTO payment_details(payment_id,method,receipt) VALUES(?,?,?)')->execute([$pdo->lastInsertId(),$method,$method!=='Cash'?$receipt:null]);
         $pdo->commit();
         respond(['reference' => $reference]);
     }
     if ($action === 'cancel-booking') {
         $id = requiredString($data, 'id');
-        $statement = $pdo->prepare("UPDATE bookings SET status = 'Dibatalkan' WHERE id = ? AND user_id = ? AND status = 'Menunggu pengesahan'");
+        $statement = $pdo->prepare("UPDATE bookings SET status = 'Dibatalkan' WHERE id = ? AND user_id = ? AND status = 'Menunggu pengesahan' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id=bookings.id AND p.status IN ('Pending','Approved'))");
         $statement->execute([$id, $currentUser['id']]);
+        if(!$statement->rowCount()) respond(['error'=>'Contact admin to cancel a booking with payment'],409);
         respond(['ok' => true]);
     }
     if ($action === 'delete-bookings') {

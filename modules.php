@@ -30,6 +30,13 @@ function modules(PDO $pdo, array $u, string $action, array $d): void {
             $q("INSERT INTO rental_settings VALUES('qr',?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)",[$qr]);
         }respond(['ok'=>true]);
     }
+    if($action==='admin-bank'){
+        if(!$owner)respond(['error'=>'Owner access required'],403);
+        $bank=trim((string)($d['bank']??''));
+        if(strlen($bank)>500)respond(['error'=>'Bank details too long'],422);
+        $q("INSERT INTO rental_settings VALUES('bank',?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)",[$bank]);
+        respond(['ok'=>true]);
+    }
     if($action==='admin-location'){
         if(!$admin)respond(['error'=>'Access denied'],403);
         $car=requiredString($d,'car');
@@ -43,7 +50,7 @@ function modules(PDO $pdo, array $u, string $action, array $d): void {
         $v=$q('SELECT licence,expiry,status FROM verification WHERE user_id=?',[$id])->fetch();
         $b=$q('SELECT id,reference_code,car_id,total,status FROM bookings WHERE user_id=?',[$id])->fetchAll();
         $p=$q('SELECT p.*,b.reference_code,d.method,d.receipt FROM payments p JOIN bookings b ON b.id=p.booking_id LEFT JOIN payment_details d ON d.payment_id=p.id WHERE b.user_id=?',[$id])->fetchAll();
-        $r=['admin'=>$admin,'owner'=>$owner,'qr'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn()?:'', 'locations'=>$q('SELECT * FROM vehicle_locations')->fetchAll(),'verification'=>$v,'bookings'=>$b,'payments'=>$p];
+        $r=['admin'=>$admin,'owner'=>$owner,'qr'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn()?:'', 'bank'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn()?:'', 'locations'=>$q('SELECT * FROM vehicle_locations')->fetchAll(),'verification'=>$v,'bookings'=>$b,'payments'=>$p];
         if($admin&&$action==='admin-data'){
             $r['employees']=$owner?$q('SELECT a.id,a.name,a.email,e.active FROM employees e JOIN accounts a ON a.id=e.user_id')->fetchAll():[];
             $r['customers']=$q('SELECT a.id,a.name,a.email,v.licence,v.expiry,v.status FROM accounts a LEFT JOIN verification v ON a.id=v.user_id')->fetchAll();
