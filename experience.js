@@ -1,1 +1,31 @@
-(()=>{const $=id=>document.getElementById(id), t=(m,e)=>localStorage.getItem('roda-language')==='en'?e:m;function sync(){let guest=!window.rodaCurrentUser;$('guest-login').hidden=!guest;$('profile-button').hidden=guest;$('logout-button').hidden=guest;}window.addEventListener('roda:authenticated',sync);window.addEventListener('roda:logout',()=>{sync();document.querySelector('[data-view-target="fleet-view"]').click();});sync();let seq=0;window.rodaDetails=async()=>{let n=++seq;if(!window.rodaCurrentUser)return;try{let d=await window.rodaApi('module-data');if(n!==seq)return;let v=d.verification; $('licence-summary').textContent=t('Lesen memandu: ','Driving licence: ')+(v?.licence?v.licence+' · '+v.expiry+' · '+v.status:t('Belum dihantar','Not submitted'));}catch(e){console.warn(e);}};document.addEventListener('click',e=>{if(e.target.closest('[data-view-target="bookings-view"]'))setTimeout(window.rodaDetails,0);});$('language-toggle').addEventListener('change',()=>window.rodaDetails());})();
+(() => {
+    const summary = document.getElementById('licence-summary');
+    const t = (ms, en) => localStorage.getItem('roda-language') === 'en' ? en : ms;
+    let request = 0;
+
+    window.rodaDetails = async function () {
+        const current = ++request;
+        if (!window.rodaCurrentUser)
+            return;
+        try {
+            const { verification } = await window.rodaApi('module-data');
+            if (current !== request)
+                return;
+            const status = verification?.licence
+                ? [verification.licence, verification.expiry, verification.status].join(' · ')
+                : t('Belum dihantar', 'Not submitted');
+            summary.textContent = t('Lesen memandu: ', 'Driving licence: ') + status;
+        } catch (error) {
+            if (current === request)
+                summary.textContent = t('Lesen tidak dapat dimuatkan.', 'Could not load your licence.');
+        }
+    };
+    window.addEventListener('roda:logout', () => {
+        ++request;
+        summary.textContent = '';
+    });
+    document.getElementById('language-toggle').addEventListener('change', () => {
+        if (document.getElementById('profile-view').classList.contains('active'))
+            window.rodaDetails();
+    });
+})();

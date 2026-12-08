@@ -47,6 +47,19 @@ function uuid(): string
 }
 try {
     $action = $_GET['action'] ?? '';
+    if ($action === 'logout' || $action === 'admin-logout') {
+        $_SESSION = [];
+        if (session_status() !== PHP_SESSION_ACTIVE || !session_destroy()) {
+            respond(['error' => 'Log keluar tidak berjaya. Sila cuba lagi.'], 500);
+        }
+        if (ini_get('session.use_cookies')) {
+            $cookie = session_get_cookie_params();
+            unset($cookie['lifetime']);
+            $cookie['expires'] = 1;
+            setcookie(session_name(), '', $cookie);
+        }
+        respond(['ok' => true]);
+    }
     $data = input();
     if ($action === 'admin-fleet-save' && empty($data) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0)>0) respond(['error'=>'Empty request. Check PHP post_max_size.'],422);
     $pdo = db();
@@ -106,11 +119,6 @@ try {
         $check->execute([$account['id'],$account['id']]);
         respond(['user' => $_SESSION['user'], 'admin' => (bool)$check->fetchColumn()]);
     }
-    if ($action === 'logout') {
-        $_SESSION = [];
-        session_destroy();
-        respond(['ok' => true]);
-    }
     if ($action === 'me') {
         $u=user();
         $admin=false;
@@ -120,11 +128,6 @@ try {
             $admin=(bool)$q->fetchColumn();
         }
         respond(['user'=>$u,'admin'=>$admin]);
-    }
-    if ($action === 'admin-logout') {
-        $_SESSION=[];
-        session_destroy();
-        respond(['ok'=>true]);
     }
     if (str_starts_with($action,'admin-')) {
         $currentUser=user();
