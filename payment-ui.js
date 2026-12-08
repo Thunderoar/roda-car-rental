@@ -30,17 +30,28 @@
         const image = document.getElementById('checkout-image');
         const amount = document.getElementById('checkout-qr-amount');
         const price = document.getElementById('price-breakdown');
+        const paymentPlan = form.elements.paymentPlan;
         const { licence, expiry, reference, receipt } = form.elements;
         let version = 0;
         let data = null;
         let loading = false;
         let errorMessage = '';
 
+        function paymentAmountText() {
+            const total = Number(price.dataset.total);
+            if (!Number.isFinite(total)) return price.innerText;
+            return 'RM ' + (total * (paymentPlan?.value === 'deposit' ? 0.2 : 1)).toFixed(2);
+        }
+
         function update() {
             const cash = method.value === 'Cash';
             const isQr = method.value === 'QR';
             const isBank = method.value === 'Bank';
             const qr = qrSource(data);
+            if (paymentPlan) {
+                paymentPlan.disabled = cash;
+                if (cash) paymentPlan.value = 'full';
+            }
             fields.hidden = cash;
             fields.style.display = cash ? 'none' : '';
             showQr.hidden = !isQr;
@@ -60,14 +71,16 @@
             } else if ((isQr && !qr) || (isBank && !data?.bank)) {
                 note.textContent = t('Kaedah ini belum tersedia. Pilih kaedah lain.', 'This method is unavailable. Choose another payment method.');
             } else {
-                note.textContent = t('Bayar jumlah penuh dan muat naik resit.', 'Pay the full amount and upload your receipt.');
+                note.textContent = paymentPlan?.value === 'deposit'
+                    ? t('Bayar deposit 20% dan muat naik resit.', 'Pay the 20% deposit and upload your receipt.')
+                    : t('Bayar jumlah penuh dan muat naik resit.', 'Pay the full amount and upload your receipt.');
             }
-            if (dialog.open) amount.textContent = price.innerText;
+            if (dialog.open) amount.textContent = paymentAmountText();
         }
 
         function openQr() {
             if (method.value !== 'QR' || !qrSource(data) || dialog.open) return;
-            amount.textContent = price.innerText;
+            amount.textContent = paymentAmountText();
             dialog.showModal();
             document.getElementById('checkout-close-qr').focus();
         }
@@ -90,6 +103,7 @@
             update();
             openQr();
         });
+        paymentPlan?.addEventListener('change', update);
         showQr.addEventListener('click', openQr);
         document.getElementById('checkout-close-qr').addEventListener('click', () => dialog.close());
         document.getElementById('language-toggle').addEventListener('change', () => queueMicrotask(update));
@@ -122,7 +136,7 @@
             }
             const request = version;
             const selected = values.get('method');
-            const payment = { licence: values.get('licence'), expiry: values.get('expiry'), method: selected, reference: '', receipt: '' };
+            const payment = { licence: values.get('licence'), expiry: values.get('expiry'), method: selected, paymentPlan: values.get('paymentPlan') || 'full', reference: '', receipt: '' };
             if (selected === 'Cash') return payment;
 
             const available = selected === 'QR' ? qrSource(data) : selected === 'Bank' && data.bank;

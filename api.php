@@ -3,6 +3,7 @@ declare(strict_types=1);
 ob_start();
 ini_set("display_errors", "0");
 session_start();
+date_default_timezone_set('Asia/Kuala_Lumpur');
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config.php';
 function respond(array $data, int $status = 200): never
@@ -55,7 +56,8 @@ try {
             respond(['locations' => $locations]);
         }
         $vehicles = $pdo->query("SELECT v.id, v.name, v.category, v.price, v.seats, v.transmission, v.fuel, v.location, v.image, v.status, v.archived, (SELECT COUNT(*) FROM bookings b WHERE b.car_id=v.id COLLATE utf8mb4_unicode_ci AND b.status='Selesai') AS trips FROM vehicles v WHERE v.status='Available' AND v.archived=0")->fetchAll();
-        respond(['vehicles' => $vehicles, 'locations' => $locations]);
+        $availability = $pdo->query("SELECT car_id AS carId,start_date AS start,end_date AS end,status FROM bookings WHERE status NOT IN ('Dibatalkan','Ditolak','Selesai') AND end_date>=CURRENT_DATE")->fetchAll();
+        respond(['availability' => $availability, 'vehicles' => $vehicles, 'locations' => $locations]);
     }
     if ($action === 'register') {
         $name = requiredString($data, 'name');
@@ -214,11 +216,17 @@ try {
         if ($method==='Bank' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn())) respond(['error'=>'Bank not configured or receipt missing'],422);
         $payRef = $method==='Cash' ? 'CASH-'.bin2hex(random_bytes(10)) : requiredString($data,'reference');
         if(strlen($payRef)>100) respond(['error'=>'Invalid payment reference'],422);
+        $pickup=$data['pickupTime']??'10:00'; $return=$data['returnTime']??'10:00';
+        foreach([$pickup,$return] as $time) if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$time))respond(['error'=>'Invalid time'],422);
+        $handover=$data['handover']??'Pickup'; $address=trim((string)($data['deliveryAddress']??''));
+        if(!in_array($handover,['Pickup','Delivery'],true)||($handover==='Delivery'&&($address===''||strlen($address)>255)))respond(['error'=>'Invalid delivery address'],422);
         $bookingId=uuid();
         $statement->execute([$bookingId, $currentUser['id'], $reference, $carId, $name, $phone, $email, $location, $start, $end, $days, $total]);
+         $pdo->prepare('INSERT INTO rental_journey(booking_id,pickup_time,return_time,handover,delivery_address) VALUES(?,?,?,?,?)')->execute([$bookingId,$pickup,$return,$handover,$handover==='Delivery'?$address:'']);
         $v=$pdo->prepare("INSERT INTO verification(user_id,licence,expiry) VALUES(?,?,?) ON DUPLICATE KEY UPDATE status=IF(licence=VALUES(licence) AND expiry=VALUES(expiry) AND status='Approved','Approved','Pending'),licence=VALUES(licence),expiry=VALUES(expiry)");
         $v->execute([$currentUser['id'],$licence,$expiry]);
-        $pdo->prepare('INSERT INTO payments(booking_id,amount,reference) VALUES(?,?,?)')->execute([$bookingId,$total,$payRef]);
+        $amount=($method!=='Cash'&&($data['paymentPlan']??'full')==='deposit')?round($total*.2,2):$total;
+        $pdo->prepare('INSERT INTO payments(booking_id,amount,reference) VALUES(?,?,?)')->execute([$bookingId,$amount,$payRef]);
         $pdo->prepare('INSERT INTO payment_details(payment_id,method,receipt) VALUES(?,?,?)')->execute([$pdo->lastInsertId(),$method,$method!=='Cash'?$receipt:null]);
         $pdo->commit();
         respond(['reference' => $reference]);

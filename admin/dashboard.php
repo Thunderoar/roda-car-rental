@@ -632,7 +632,7 @@ let active = 0;
 let search = '';
 let filter = '';
 const money = n => 'RM ' + Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const tabs = () => [t('Ringkasan', 'Overview'), t('Tempahan', 'Bookings'), t('Pelanggan & lesen', 'Customers & licences'), t('Pembayaran', 'Payments'), t('Kereta', 'Vehicles'), ...(data?.owner ? [t('Staf & tetapan', 'Staff & settings')] : [])];
+const tabs = () => [t('Ringkasan', 'Overview'), t('Tempahan', 'Bookings'), t('Pelanggan & lesen', 'Customers & licences'), t('Transaksi', 'Transactions'), t('Pengurusan fleet', 'Fleet Management'), ...(data?.owner ? [t('Staf', 'Staff'), t('Tetapan', 'Settings')] : [])];
 function go(i) { active = i; search = ''; filter = ''; render(); }
 function table(s, heads, rows, actions) { let wrap = el('div', undefined, s); wrap.className = 'records'; let tb = el('table', undefined, wrap), head = el('thead', undefined, tb), tr = el('tr', undefined, head); heads.forEach(h => el('th', h, tr)); if (actions)
     el('th', t('Tindakan', 'Actions'), tr); let body = el('tbody', undefined, tb); for (let r of rows) {
@@ -652,7 +652,7 @@ function table(s, heads, rows, actions) { let wrap = el('div', undefined, s); wr
     td.colSpan = heads.length + (actions ? 1 : 0);
     td.className = 'empty';
 } }
-function render() { document.documentElement.dataset.theme = theme; document.documentElement.lang = lang; document.getElementById('back').textContent = 'View Website ↗'; document.getElementById('theme').textContent = theme === 'dark' ? '☀' : '☾'; root.replaceChildren(); let nav = document.getElementById('nav'); nav.replaceChildren(); el('h2', data?.owner ? 'RODA. / ADMIN' : 'RODA. / STAFF', nav); tabs().forEach((v, i) => { let b = button(nav, ['▦  ', '▤  ', '◎  ', '▣  ', '⌖  ', '⚙  '][i] + v, () => go(i)); if (active === i)
+function render() { document.documentElement.dataset.theme = theme; document.documentElement.lang = lang; document.getElementById('back').textContent = 'View Website ↗'; document.getElementById('theme').textContent = theme === 'dark' ? '☀' : '☾'; root.replaceChildren(); let nav = document.getElementById('nav'); nav.replaceChildren(); el('h2', data?.owner ? 'RODA. / ADMIN' : 'RODA. / STAFF', nav); tabs().forEach((v, i) => { let b = button(nav, ['▦  ', '▤  ', '◎  ', '▣  ', '⌖  ', '♙  ', '⚙  '][i] + v, () => go(i)); if (active === i)
     b.className = 'active'; }); button(nav, t('Log keluar', 'Logout'), async () => { await api('admin-logout'); location.href = 'login.php'; }); if (!data)
     return; if (!data.admin) {
     location.href = 'login.php';
@@ -698,23 +698,32 @@ function render() { document.documentElement.dataset.theme = theme; document.doc
 } let rows = active === 1 ? B.map(br) : active === 2 ? C.map(c => ({ raw: c, cells: [c.name, c.email, c.licence || '—', c.expiry || '—', c.status ? status(c.status) : t('Belum dihantar', 'Not submitted')] })) : P.map(p => ({ raw: p, cells: [p.reference_code, (p.method || 'Bank') + ' · ' + p.reference, money(p.amount), status(p.status)] })); let toolbar = el('div', undefined, s); toolbar.className = 'toolbar'; let input = el('input', undefined, toolbar); input.placeholder = t('Cari rekod…', 'Search records…'); input.value = search; let select = el('select', undefined, toolbar); for (let v of ['', ...new Set(rows.map(r => r.cells.at(-1)))]) {
     let o = el('option', v || t('Semua status', 'All statuses'), select);
     o.value = v;
-} select.value = filter; let holder = el('div', undefined, s); function draw() { holder.replaceChildren(); table(holder, active === 1 ? bh : active === 2 ? [t('Nama', 'Name'), 'Email', t('Lesen', 'Licence'), t('Tamat', 'Expiry'), 'Status'] : [t('Tempahan', 'Booking'), t('Rujukan bank', 'Bank reference'), t('Jumlah', 'Amount'), 'Status'], rows.filter(r => (!filter || r.cells.at(-1) === filter) && r.cells.join(' ').toLowerCase().includes(search.toLowerCase())), (td, r) => { if (active === 3 && r.receipt) {
+} select.value = filter; let holder = el('div', undefined, s); function draw() { holder.replaceChildren(); table(holder, active === 1 ? bh : active === 2 ? [t('Nama', 'Name'), 'Email', t('Lesen', 'Licence'), t('Tamat', 'Expiry'), 'Status'] : [t('Tempahan', 'Booking'), t('Rujukan bank', 'Bank reference'), t('Jumlah', 'Amount'), 'Status'], rows.filter(r => (!filter || r.cells.at(-1) === filter) && r.cells.join(' ').toLowerCase().includes(search.toLowerCase())), (td, r) => { if(active===1) button(td,t('Butiran','Details'),()=>bookingDetails(r)); if (active === 3 && r.receipt) {
     let a = el('a', t('Resit', 'Receipt'), td);
     a.href = r.receipt;
     a.download = 'receipt-' + r.id + '.png';
-} let opts = active === 1 ? ({ 'Menunggu pengesahan': ['Diluluskan', 'Ditolak'], 'Diluluskan': ['Disahkan', 'Ditolak'], 'Disahkan': ['Sedang disewa'], 'Sedang disewa': ['Selesai'] }[r.status] || []) : r.status === 'Pending' ? ['Approved', 'Rejected'] : []; for (let st of opts) {
+} let opts = active === 1 ? ({ 'Menunggu pengesahan': ['Diluluskan', 'Ditolak'], 'Diluluskan': ['Disahkan', 'Ditolak'], 'Disahkan': [], 'Sedang disewa': [] }[r.status] || []) : r.status === 'Pending' ? ['Approved', 'Rejected'] : []; for (let st of opts) {
     let b = button(td, status(st), () => run(active === 1 ? 'admin-booking' : active === 2 ? 'admin-verify' : 'admin-payment', { id: r.id, status: st }));
     if (['Rejected', 'Ditolak'].includes(st))
         b.className = 'reject';
 } if (!opts.length)
     el('span', '—', td); }); } input.oninput = () => { search = input.value; draw(); }; select.onchange = () => { filter = select.value; draw(); }; draw(); }
+function bookingDetails(b){
+ let old=document.getElementById('booking-detail'); if(old)old.remove(); let d=el('dialog',undefined,document.body);d.id='booking-detail';d.className='roda-dialog';
+ el('h2',b.reference_code,d);el('p',b.name+' · '+b.car_id+' · '+b.start_date+' – '+b.end_date,d);el('h3',money(b.total)+' · '+status(b.status),d);
+ const c=data.customers.find(x=>String(x.id)===String(b.user_id));
+ const actions=(parent,action,id,opts)=>opts.forEach(st=>button(parent,status(st),async()=>{await run(action,{id,status:st});d.close();d.remove();}));
+ let v=el('article',undefined,d);el('h3',t('Lesen memandu','Driving licence'),v);el('p',c?.licence?c.licence+' · '+c.expiry+' · '+status(c.status):'—',v);if(c?.status==='Pending')actions(v,'admin-verify',c.id,['Approved','Rejected']);
+ let pay=el('article',undefined,d);el('h3',t('Pembayaran','Payments'),pay);let pp=data.allPayments.filter(x=>String(x.booking_id)===String(b.id));if(!pp.length)el('p',t('Tiada rekod bayaran','No payment records'),pay);for(const p of pp){el('p',(p.method||'Bank')+' · '+money(p.amount)+' · '+status(p.status),pay);if(p.receipt){let a=el('a',t('Lihat resit','View receipt'),pay);a.href=p.receipt;a.download='receipt.png';}if(p.status==='Pending')actions(pay,'admin-payment',p.id,['Approved','Rejected']);}
+ let trip=el('article',undefined,d);el('h3',t('Perjalanan sewaan','Rental journey'),trip);el('p',b.start_date+' '+(b.pickup_time||'10:00')+' → '+b.end_date+' '+(b.return_time||'10:00'),trip);el('p',(b.handover||'Pickup')+' · '+(b.delivery_address||b.location)+' · '+b.phone,trip);el('p',b.stage||status(b.status),trip);let note=el('textarea',undefined,trip);note.placeholder=t('Arahan kepada pelanggan','Instructions for customer');note.maxLength=500;let next=({'':['Preparing'],'Preparing':[b.handover==='Delivery'?'Delivery':'Ready'],'Ready':['Key handed over'],'Delivery':['Key handed over'],'Key handed over':['Active'],'Active':['Returned'],'Returned':['Inspection'],'Inspection':['Completed']})[b.stage||(b.status==='Sedang disewa'?'Active':'')]||[];if(['Diluluskan','Disahkan','Sedang disewa'].includes(b.status))for(let stage of next)button(trip,stage,async()=>{try{await api('admin-journey',{id:b.id,stage,note:note.value});await load();d.close();d.remove();bookingDetails(data.allBookings.find(x=>x.id===b.id));}catch(e){alert(e.message);}});for(let ev of (data.events||[]).filter(x=>x.booking_id===b.id))el('p',ev.created_at+' · '+ev.stage+' · '+ev.staff_name+' · '+ev.note,trip);
+ actions(d,'admin-booking',b.id,({'Menunggu pengesahan':['Diluluskan','Ditolak'],'Diluluskan':['Disahkan','Ditolak'],'Disahkan':[],'Sedang disewa':[]}[b.status]||[]));button(d,t('Tutup','Close'),()=>{d.close();d.remove();});d.showModal();}
 function extra(s) { if (active === 4) {
     fleetUI(s).catch(e => msg.textContent = e.message);
     return;
-} let f = el('form', undefined, s), n = field(f, t('Nama staf', 'Staff name'), 'text'), e = field(f, 'Email', 'email'), p = field(f, t('Kata laluan', 'Password'), 'password'); p.minLength = 8; el('button', t('Cipta staf', 'Create staff'), f); f.onsubmit = x => { x.preventDefault(); run('admin-staff-create', { name: n.value, email: e.value, password: p.value }); }; for (let a of data.employees) {
+} if(active===5){ let f = el('form', undefined, s), n = field(f, t('Nama staf', 'Staff name'), 'text'), e = field(f, 'Email', 'email'), p = field(f, t('Kata laluan', 'Password'), 'password'); p.minLength = 8; el('button', t('Cipta staf', 'Create staff'), f); f.onsubmit = x => { x.preventDefault(); run('admin-staff-create', { name: n.value, email: e.value, password: p.value }); }; for (let a of data.employees) {
     let r = row(s, a.name + ' · ' + a.email);
     button(r, Number(a.active) ? t('Nyahaktif', 'Disable') : t('Aktifkan', 'Enable'), () => run('admin-staff-toggle', { id: a.id, active: !Number(a.active) }));
-} el('h3', t('Tetapan pembayaran','Payment settings'), s); let bank=el('textarea',undefined,s); bank.value=data.bank||''; bank.placeholder=t('Nama bank, nama pemegang dan nombor akaun','Bank name, account holder and account number'); bank.maxLength=500; bank.rows=4; bank.style.cssText='display:block;width:100%;max-width:500px;margin:12px 0'; button(s,t('Simpan maklumat bank','Save bank details'),()=>run('admin-bank',{bank:bank.value})); el('h3', 'DuitNow QR', s); if (data.qr) {
+} return; } el('h3', t('Tetapan pembayaran','Payment settings'), s); let bank=el('textarea',undefined,s); bank.value=data.bank||''; bank.placeholder=t('Nama bank, nama pemegang dan nombor akaun','Bank name, account holder and account number'); bank.maxLength=500; bank.rows=4; bank.style.cssText='display:block;width:100%;max-width:500px;margin:12px 0'; button(s,t('Simpan maklumat bank','Save bank details'),()=>run('admin-bank',{bank:bank.value})); el('h3', 'DuitNow QR', s); if (data.qr) {
     let img = el('img', undefined, s);
     img.src = data.qr;
     img.style.maxWidth = '180px';

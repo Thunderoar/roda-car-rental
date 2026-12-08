@@ -48,14 +48,15 @@ function modules(PDO $pdo, array $u, string $action, array $d): void {
     if($action==='admin-data' &&!$admin)respond(['error'=>'Admin access required'],403);
     if($action==='module-data'||$action==='admin-data'){
         $v=$q('SELECT licence,expiry,status FROM verification WHERE user_id=?',[$id])->fetch();
-        $b=$q('SELECT b.id,b.reference_code,b.car_id,v.name AS carName,b.total,b.status FROM bookings b LEFT JOIN vehicles v ON v.id=b.car_id COLLATE utf8mb4_unicode_ci WHERE b.user_id=? ORDER BY b.created_at DESC',[$id])->fetchAll();
+        $b=$q('SELECT b.*,v.name AS carName,j.pickup_time,j.return_time,j.handover,j.delivery_address,j.stage,j.note FROM bookings b LEFT JOIN vehicles v ON v.id=b.car_id COLLATE utf8mb4_unicode_ci LEFT JOIN rental_journey j ON j.booking_id=b.id WHERE b.user_id=? ORDER BY b.created_at DESC',[$id])->fetchAll();
         $p=$q('SELECT p.*,b.reference_code,d.method,d.receipt FROM payments p JOIN bookings b ON b.id=p.booking_id LEFT JOIN payment_details d ON d.payment_id=p.id WHERE b.user_id=?',[$id])->fetchAll();
-        $r=['admin'=>$admin,'owner'=>$owner,'qr'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn()?:'', 'bank'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn()?:'', 'locations'=>$q('SELECT * FROM vehicle_locations')->fetchAll(),'verification'=>$v,'bookings'=>$b,'payments'=>$p];
+        $r=['admin'=>$admin,'owner'=>$owner,'qr'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn()?:'', 'bank'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn()?:'', 'locations'=>$q('SELECT * FROM vehicle_locations')->fetchAll(),'verification'=>$v,'bookings'=>$b,'payments'=>$p,'events'=>$q('SELECT e.* FROM rental_events e JOIN bookings b ON b.id=e.booking_id WHERE b.user_id=? ORDER BY e.id',[$id])->fetchAll()];
         if($admin&&$action==='admin-data'){
             $r['employees']=$owner?$q('SELECT a.id,a.name,a.email,e.active FROM employees e JOIN accounts a ON a.id=e.user_id')->fetchAll():[];
             $r['customers']=$q('SELECT a.id,a.name,a.email,v.licence,v.expiry,v.status FROM accounts a LEFT JOIN verification v ON a.id=v.user_id')->fetchAll();
-            $r['allBookings']=$q('SELECT * FROM bookings ORDER BY created_at DESC')->fetchAll();
+            $r['allBookings']=$q('SELECT b.*,j.pickup_time,j.return_time,j.handover,j.delivery_address,j.stage,j.note FROM bookings b LEFT JOIN rental_journey j ON j.booking_id=b.id ORDER BY b.created_at DESC')->fetchAll();
             $r['allPayments']=$q('SELECT p.*,b.reference_code,d.method,d.receipt FROM payments p JOIN bookings b ON b.id=p.booking_id LEFT JOIN payment_details d ON d.payment_id=p.id')->fetchAll();
+            $r['events']=$q('SELECT * FROM rental_events ORDER BY id')->fetchAll();
             $r['count']=$q('SELECT COUNT(*) FROM accounts')->fetchColumn();
         }respond($r);
     }
@@ -69,17 +70,18 @@ function modules(PDO $pdo, array $u, string $action, array $d): void {
     if($action==='pay-submit'){
         $pdo->beginTransaction();
         $b=$q('SELECT * FROM bookings WHERE id=? AND user_id=? FOR UPDATE',[$d['id']??'', $id])->fetch();
-        if(!$b||$b['status']!=='Diluluskan')respond(['error'=>'Booking not approved'],409);
+        if(!$b||!in_array($b['status'],['Menunggu pengesahan','Diluluskan','Disahkan'],true))respond(['error'=>'Booking not approved'],409);
         $paid=(float)$q("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id=? AND status IN ('Pending','Approved')",[$b['id']])->fetchColumn();
         $amount=round((float)($d['amount']??0),2);
         if($amount<=0||$amount>round((float)$b['total']-$paid,2))respond(['error'=>'Invalid amount or pending payment'],422);
         $method=$d['method']??'QR';
         $receipt=$d['receipt']??'';
-        if(!in_array($method,['QR','Cash'],true))respond(['error'=>'Invalid method'],422);
+        if(!in_array($method,['QR','Cash','Bank'],true))respond(['error'=>'Invalid method'],422);
         if($method==='QR'&&(!validImage($receipt)||!$q("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn()))respond(['error'=>'QR not configured or receipt missing'],422);
+        if($method==='Bank'&&(!validImage($receipt)||!$q("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn()))respond(['error'=>'Bank not configured or receipt missing'],422);
         $ref=$method==='Cash'?'CASH-'.bin2hex(random_bytes(10)):requiredString($d,'reference');
         $q('INSERT INTO payments(booking_id,amount,reference) VALUES(?,?,?)',[$b['id'],$amount,$ref]);
-        $q('INSERT INTO payment_details VALUES(?,?,?)',[$pdo->lastInsertId(),$method,$method==='QR'?$receipt:null]);
+        $q('INSERT INTO payment_details VALUES(?,?,?)',[$pdo->lastInsertId(),$method,$method!=='Cash'?$receipt:null]);
         $pdo->commit();
         respond(['ok'=>true]);
     }
@@ -97,17 +99,38 @@ function modules(PDO $pdo, array $u, string $action, array $d): void {
         $q("UPDATE payments SET status=? WHERE id=? AND status='Pending'",[$s,$d['id']]);
         respond(['ok'=>true]);
     }
+    if($action==='admin-journey'){
+        $pdo->beginTransaction();
+        $b=$q('SELECT * FROM bookings WHERE id=? FOR UPDATE',[$d['id']??''])->fetch();
+        if(!$b)respond(['error'=>'Booking not found'],404);
+        $j=$q('SELECT * FROM rental_journey WHERE booking_id=?',[$b['id']])->fetch();
+        $stage=($j['stage']??'')?:($b['status']==='Sedang disewa'?'Active':''); $next=$d['stage']??'';
+        $allowed=[''=>['Preparing'],'Preparing'=>['Ready','Delivery'],'Ready'=>['Key handed over'],'Delivery'=>['Key handed over'],'Key handed over'=>['Active'],'Active'=>['Returned'],'Returned'=>['Inspection'],'Inspection'=>['Completed']];
+        if(!in_array($next,$allowed[$stage]??[],true)||!in_array($b['status'],['Diluluskan','Disahkan','Sedang disewa'],true))respond(['error'=>'Invalid rental transition'],409);
+        if($next==='Delivery'&&($j['handover']??'Pickup')!=='Delivery')respond(['error'=>'Not a delivery booking'],409);
+        if($next==='Key handed over'){
+            $paid=(float)$q("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id=? AND status='Approved'",[$b['id']])->fetchColumn();
+            if($paid<(float)$b['total'])respond(['error'=>'Verify full payment before handing over key'],409);
+        }
+        $note=trim((string)($d['note']??'')); if(strlen($note)>500)respond(['error'=>'Note too long'],422);
+        $q('INSERT INTO rental_journey(booking_id,stage,note) VALUES(?,?,?) ON DUPLICATE KEY UPDATE stage=VALUES(stage),note=VALUES(note)',[$b['id'],$next,$note]);
+        $q('INSERT INTO rental_events(booking_id,stage,staff_name,note) VALUES(?,?,?,?)',[$b['id'],$next,$u['name'],$note]);
+        if(in_array($next,['Key handed over','Active'],true))$q("UPDATE bookings SET status='Sedang disewa' WHERE id=?",[$b['id']]);
+        if($next==='Completed')$q("UPDATE bookings SET status='Selesai' WHERE id=?",[$b['id']]);
+        $pdo->commit();respond(['ok'=>true]);
+    }
     if($action==='admin-booking'){
         $pdo->beginTransaction();
         $b=$q('SELECT * FROM bookings WHERE id=? FOR UPDATE',[$d['id']])->fetch();
         $next=$d['status']??'';
-        $allowed=['Menunggu pengesahan'=>['Diluluskan','Ditolak'],'Diluluskan'=>['Disahkan','Ditolak'],'Disahkan'=>['Sedang disewa'],'Sedang disewa'=>['Selesai']];
+        $allowed=['Menunggu pengesahan'=>['Diluluskan','Ditolak'],'Diluluskan'=>['Disahkan','Ditolak'],'Disahkan'=>[],'Sedang disewa'=>[]];
         if(!$b||!in_array($next,$allowed[$b['status']]??[],true))respond(['error'=>'Invalid transition'],409);
         if($next==='Diluluskan'&&!$q("SELECT 1 FROM verification WHERE user_id=? AND status='Approved' AND expiry>=CURRENT_DATE",[$b['user_id']])->fetchColumn())respond(['error'=>'Verify customer first'],409);
         $paid=(float)$q("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id=? AND status='Approved'",[$b['id']])->fetchColumn();
         if($next==='Disahkan'&&$paid<(float)$b['total'])respond(['error'=>'Full payment required'],409);
         if($next==='Ditolak'&&$q("SELECT 1 FROM payments WHERE booking_id=? AND status IN ('Approved','Pending')",[$b['id']])->fetchColumn())respond(['error'=>'Resolve payment before rejection'],409);
         $q('UPDATE bookings SET status=? WHERE id=?',[$next,$b['id']]);
+        $q('INSERT INTO rental_events(booking_id,stage,staff_name,note) VALUES(?,?,?,?)',[$b['id'],$next,$u['name'],'']);
         $pdo->commit();
         respond(['ok'=>true]);
     }
