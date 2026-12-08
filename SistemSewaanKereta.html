@@ -836,6 +836,52 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     font-size: 11px;
     margin: 6px 0 0;
 }
+.checkout-section {
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+    padding-top: 15px;
+}
+.checkout-section h3 {
+    margin: 0;
+}
+#checkout-bank {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+#checkout-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+#booking-error {
+    color: var(--ink);
+    background: var(--paper);
+    border-left: 3px solid #d35e47;
+    margin: 14px 0 0;
+    padding: 8px 12px;
+}
+#checkout-qr-dialog {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: var(--ink);
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+    text-align: center;
+    width: min(360px, 100% - 32px);
+}
+#checkout-qr-dialog::backdrop {
+    background: #0008;
+}
+#checkout-image {
+    display: block;
+    margin: 16px auto;
+    max-width: 100%;
+    width: 250px;
+}
+#checkout-qr-amount {
+    margin-bottom: 16px;
+}
 .icon-button {
     align-items: center;
     background: #f6f3ed;
@@ -961,52 +1007,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 [hidden] {
     display: none !important;
 }
-.auth-screen {
-    align-items: center;
-    background: #efebe1;
-    display: grid;
-    min-height: 100vh;
-    padding: 30px;
-}
-.auth-layout {
-    background: white;
-    border: 1px solid #e8e3d6;
-    border-radius: 14px;
-    box-shadow: 0 24px 70px rgba(25,55,41,.13);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin: auto;
-    max-width: 1040px;
-    min-height: 620px;
-    overflow: hidden;
-    width: 100%;
-}
-.auth-story {
-    background: #2d2b26;
-    color: white;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 620px;
-    overflow: hidden;
-    padding: 32px;
-    position: relative;
-}
-.auth-story::before {
-    background: linear-gradient(180deg, rgba(15,43,32,.22), rgba(15,43,32,.9)), url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85') center / cover;
-    content: '';
-    inset: 0;
-    position: absolute;
-}
-.auth-story > * {
-    position: relative;
-    z-index: 1;
-}
-.auth-brand {
-    align-items: center;
-    display: flex;
-    gap: 11px;
-}
 .auth-brand-mark {
     align-items: center;
     background: var(--lime);
@@ -1019,51 +1019,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     height: 37px;
     justify-content: center;
     width: 37px;
-}
-.auth-brand-name {
-    font-family: 'Manrope', sans-serif;
-    font-size: 20px;
-    font-weight: 800;
-}
-.auth-story-copy {
-    max-width: 370px;
-    padding: 45px 0;
-}
-.auth-kicker {
-    color: var(--lime);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-}
-.auth-story h1 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 36px;
-    letter-spacing: 0;
-    line-height: 1.13;
-    margin: 13px 0 12px;
-}
-.auth-story-copy p {
-    color: #ece6d8;
-    font-size: 13px;
-    line-height: 1.65;
-    margin: 0;
-    max-width: 320px;
-}
-.auth-perks {
-    border-top: 1px solid rgba(255,255,255,.25);
-    color: #f7f4eb;
-    display: flex;
-    flex-wrap: wrap;
-    font-size: 10px;
-    gap: 9px 17px;
-    padding-top: 17px;
-}
-.auth-perks span::before {
-    color: var(--lime);
-    content: '✓';
-    font-weight: 800;
-    margin-right: 6px;
 }
 .auth-panel {
     align-self: center;
@@ -1089,9 +1044,24 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     border-radius: 8px;
     display: grid;
     gap: 4px;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 20px;
     padding: 4px;
+    position: relative;
+}
+.auth-mode-switch::before {
+    background: var(--paper);
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(26,48,35,.12);
+    content: '';
+    inset: 4px auto 4px 4px;
+    pointer-events: none;
+    position: absolute;
+    transition: transform .26s cubic-bezier(.22,.75,.24,1);
+    width: calc((100% - 12px) / 2);
+}
+.auth-mode-switch[data-mode="register"]::before {
+    transform: translateX(calc(100% + 4px));
 }
 .auth-mode-button {
     background: transparent;
@@ -1101,11 +1071,41 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     font-size: 11px;
     font-weight: 700;
     min-height: 36px;
+    position: relative;
+    transition: color .16s ease;
 }
-.auth-mode-button.active {
-    background: white;
-    box-shadow: 0 1px 4px rgba(26,48,35,.12);
+.auth-mode-switch > .auth-mode-button.active {
+    background: transparent;
+    box-shadow: none;
     color: var(--green-dark);
+}
+.auth-mode-button:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: -2px;
+}
+.auth-form-stack {
+    position: relative;
+}
+.auth-form-stack.is-transitioning {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+}
+.auth-form-panel.is-leaving {
+    left: 0;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: var(--auth-leaving-top);
+    z-index: 1;
+}
+.auth-mode-switch[data-motion="off"]::before {
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-mode-switch::before,
+    .auth-mode-button {
+        transition: none;
+    }
 }
 .auth-form {
     display: grid;
@@ -1148,14 +1148,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     background: #f5f1e5;
     color: #6b5525;
 }
-.auth-security-note {
-    border-top: 1px solid #efece3;
-    color: #998964;
-    font-size: 9px;
-    line-height: 1.55;
-    margin: 20px 0 0;
-    padding-top: 13px;
-}
 .auth-terms {
     align-items: start;
     color: #897957;
@@ -1189,20 +1181,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     }
 }
 @media (max-width: 760px) {
-    .auth-screen {
-        padding: 18px;
-    }
-    .auth-layout {
-        grid-template-columns: .8fr 1.2fr;
-        min-height: 560px;
-    }
-    .auth-story {
-        min-height: 560px;
-        padding: 24px;
-    }
-    .auth-story h1 {
-        font-size: 29px;
-    }
     .auth-panel {
         padding: 35px 27px;
     }
@@ -1269,33 +1247,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     }
 }
 @media (max-width: 540px) {
-    .auth-screen {
-        align-items: start;
-        padding: 12px;
-    }
-    .auth-layout {
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-    }
-    .auth-story {
-        min-height: 190px;
-        padding: 20px;
-    }
-    .auth-story-copy {
-        padding: 20px 0;
-    }
-    .auth-story h1 {
-        font-size: 25px;
-        margin: 8px 0;
-    }
-    .auth-story-copy p {
-        font-size: 11px;
-    }
-    .auth-perks {
-        font-size: 9px;
-        padding-top: 11px;
-    }
     .auth-panel {
         padding: 25px 20px;
     }
@@ -1468,11 +1419,11 @@ html[data-theme=dark] {
     --red: #ffaca0;
     --shadow: 0 14px 40px #0005;
 }
-html[data-theme=dark] :is(.topbar,.auth-screen) {
+html[data-theme=dark] .topbar {
     background: var(--canvas);
     border-color: var(--line);
 }
-html[data-theme=dark] :is(.auth-layout,.modal,.empty-state,.auth-mode-button.active) {
+html[data-theme=dark] :is(.modal,.empty-state) {
     background: var(--paper);
     border-color: var(--line);
 }
@@ -1481,7 +1432,7 @@ html[data-theme=dark] :is(.field-control,.form-field input,.form-field select,.a
     color: var(--ink);
     border-color: var(--line);
 }
-html[data-theme=dark] :is(.field label,.form-field label,.auth-field label,.filter-chip,.sort-select,.car-specs,.rating,.booking-label,.profile-note,.price-line,.fine-print,.auth-security-note,.auth-terms,.auth-mode-button) {
+html[data-theme=dark] :is(.field label,.form-field label,.auth-field label,.filter-chip,.sort-select,.car-specs,.rating,.booking-label,.profile-note,.price-line,.fine-print,.auth-terms,.auth-mode-button) {
     color: var(--muted);
     border-color: var(--line);
 }
@@ -1712,41 +1663,439 @@ html[data-theme=dark] .auth-mode-button.active {
 #admin-return[hidden] {
     display: none!important;
 }
+
+.guest-header,
+.guest-hero,
+.guest-guide {
+    display: none;
+}
+body[data-account="guest"] {
+    background: var(--canvas);
+    padding-bottom: 0;
+}
+body[data-account="guest"] :is(.sidebar, .topbar, #fleet-view .page-heading, .stats-row) {
+    display: none;
+}
+body[data-account="guest"] .main-area {
+    margin: 0;
+    padding: 0 !important;
+}
+body[data-account="guest"] .content {
+    max-width: 1280px;
+    padding: 26px 32px 64px;
+}
+body[data-account="guest"] :is(#guest-home, #fleet-search, #fleet-results, #how-it-works) {
+    scroll-margin-top: 92px;
+}
+body[data-account="guest"] .guest-header {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+}
+.guest-header-inner {
+    align-items: center;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr auto 1fr;
+    margin: 0 auto;
+    max-width: 1280px;
+    min-height: 70px;
+    padding: 8px 32px;
+}
+.guest-brand {
+    align-items: center;
+    color: var(--ink);
+    display: inline-flex;
+    gap: 9px;
+    justify-self: start;
+    text-decoration: none;
+}
+.guest-brand .brand-mark {
+    border-radius: 11px;
+    height: 35px;
+    width: 35px;
+}
+.guest-brand .brand-name {
+    font-size: 23px;
+}
+.guest-navigation, .guest-account {
+    align-items: center;
+    display: flex;
+    gap: 24px;
+}
+.guest-navigation a {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.guest-navigation a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.guest-account {
+    gap: 12px;
+    justify-content: end;
+}
+#guest-sign-in {
+    min-height: 40px;
+    white-space: nowrap;
+}
+#guest-preferences:empty {
+    display: none;
+}
+#guest-preferences .roda-settings {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    flex-wrap: nowrap;
+    max-width: none;
+    padding: 0;
+    position: static;
+}
+#guest-preferences .roda-settings :is(button, select) {
+    min-height: 36px;
+    white-space: nowrap;
+}
+body[data-account="guest"] .guest-hero {
+    align-items: center;
+    background: radial-gradient(ellipse at 100% 85%, #785a31 0, transparent 62%), #25231f;
+    border-radius: 26px;
+    box-shadow: none;
+    color: #fffcf3;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    margin-bottom: 26px;
+    min-height: 350px;
+    overflow: hidden;
+    position: relative;
+}
+.guest-hero-copy {
+    padding: 35px clamp(28px, 4.6vw, 67px);
+    position: relative;
+    z-index: 1;
+}
+.guest-hero h1, .guest-guide h2, .guest-guide h3 {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    margin: 0;
+}
+.guest-hero h1 {
+    font-size: clamp(39px, 4.5vw, 59px);
+    letter-spacing: -.052em;
+    line-height: 1.04;
+    max-width: 18ch;
+}
+.guest-hero p {
+    color: #efe5d4;
+    font-size: clamp(14px, 1.65vw, 18px);
+    line-height: 1.58;
+    margin: 16px 0 24px;
+    max-width: 40ch;
+}
+.guest-hero .guest-hero-cta {
+    align-items: center;
+    display: inline-flex;
+    gap: 12px;
+    padding: 0 17px;
+    text-decoration: none;
+}
+.guest-hero-cta:focus-visible {
+    outline-color: #ffe39c;
+}
+.guest-hero-art {
+    align-self: stretch;
+    min-width: 0;
+    position: relative;
+}
+.guest-route {
+    border: 34px solid #e4bd71;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 200px;
+    box-shadow: -1px -1px 0 12px #e4bd7122, -1px -1px 0 40px #e4bd7110, -1px -1px 0 68px #e4bd710a;
+    inset: 22% -26% -48% 26%;
+    position: absolute;
+    transform: rotate(-24deg);
+}
+.guest-route::before,
+.guest-route::after {
+    border: 1px dashed #654019;
+    border-bottom: 0;
+    border-right: 0;
+    border-top-left-radius: 182px;
+    content: '';
+    inset: -17px 0 0 -17px;
+    position: absolute;
+}
+.guest-route::after {
+    border: 1px solid #ffe6aa70;
+    border-bottom: 0;
+    border-right: 0;
+    border-top-left-radius: 166px;
+    inset: 8px 0 0 8px;
+}
+body[data-account="guest"] #fleet-view {
+    box-shadow: none;
+}
+body[data-account="guest"] .search-panel {
+    margin-bottom: 27px;
+}
+body[data-account="guest"] .search-grid > .field {
+    min-width: 0;
+}
+body[data-account="guest"] .search-grid label {
+    font-size: 12px;
+}
+body[data-account="guest"] .filter-chip {
+    min-height: 34px;
+}
+body[data-account="guest"] .section-heading h2 {
+    font-size: clamp(23px, 2.6vw, 32px);
+    letter-spacing: -.045em;
+}
+body[data-account="guest"] .section-heading p {
+    font-size: 13px;
+}
+body[data-account="guest"] .guest-guide {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: none;
+    display: block;
+    margin-top: 44px;
+    padding: clamp(22px, 3vw, 38px);
+}
+.guest-guide h2 {
+    font-size: clamp(23px, 2.6vw, 32px);
+    letter-spacing: -.045em;
+}
+.guest-guide ol {
+    display: grid;
+    gap: 0 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style-position: inside;
+    margin: 23px 0 0;
+    padding: 0;
+}
+.guest-guide li {
+    border-top: 1px solid var(--line);
+    padding-top: 15px;
+}
+.guest-guide li::marker {
+    color: var(--green-dark);
+    font-weight: 800;
+}
+.guest-guide h3 {
+    display: inline;
+    font-size: 16px;
+}
+.guest-guide p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 6px 0 0;
+}
+body[data-account="guest"] .toast {
+    bottom: 22px;
+}
+dialog.auth-screen {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 24px 80px #0005;
+    color: var(--ink);
+    display: none;
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    width: min(100% - 32px, 450px);
+}
+dialog.auth-screen[open] {
+    display: block;
+}
+dialog.auth-screen::backdrop {
+    background: #171511ae;
+}
+#auth-screen .auth-panel {
+    box-shadow: none;
+    max-width: none;
+    padding: clamp(20px, 5vw, 35px);
+}
+.auth-heading {
+    align-items: start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+}
+.auth-heading .auth-brand-mark {
+    margin-bottom: 14px;
+}
+#auth-close {
+    align-items: center;
+    display: inline-flex;
+    font-size: 24px;
+    justify-content: center;
+    line-height: 1;
+    min-height: 40px;
+    padding: 0;
+    width: 40px;
+}
+#auth-context {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+    margin: -8px 0 16px;
+    padding: 10px 12px;
+}
+@media (max-width: 850px) {
+    .guest-header-inner {
+        grid-template-columns: 1fr auto;
+    }
+    .guest-navigation {
+        display: none;
+    }
+}
+@media (max-width: 650px) {
+    body[data-account="guest"] .content {
+        padding: 16px 16px 42px;
+    }
+    .guest-header-inner {
+        gap: 10px;
+        min-height: 60px;
+        padding: 8px 16px;
+    }
+    .guest-account {
+        gap: 6px;
+    }
+    body[data-account="guest"] .guest-hero {
+        border-radius: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 16px;
+        min-height: 0;
+    }
+    .guest-hero-copy {
+        padding: 28px 23px;
+    }
+    .guest-hero h1 {
+        font-size: clamp(32px, 9vw, 43px);
+    }
+    .guest-hero-art {
+        inset: 0 0 0 38%;
+        opacity: .25;
+        position: absolute;
+    }
+    .guest-route {
+        inset: 36% -30% -45% 53%;
+    }
+    body[data-account="guest"] .search-panel {
+        margin-bottom: 22px;
+    }
+    .guest-guide ol {
+        gap: 17px;
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 540px) {
+    body[data-account="guest"] .search-grid .field:has(#category-filter) {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 440px) {
+    #guest-preferences #theme-toggle {
+        font-size: 0;
+        width: 38px;
+    }
+    #guest-preferences #theme-toggle::before {
+        content: '☾';
+        font-size: 18px;
+    }
+    html[data-theme="dark"] #guest-preferences #theme-toggle::before {
+        content: '☀';
+    }
+}
+@media (max-width: 380px) {
+    .guest-header-inner {
+        gap: 6px;
+        padding-inline: 12px;
+    }
+    .guest-brand {
+        gap: 5px;
+    }
+    .guest-brand .brand-mark {
+        height: 29px;
+        width: 29px;
+    }
+    .guest-brand .brand-name {
+        font-size: 20px;
+    }
+    #guest-sign-in, #guest-preferences .roda-settings :is(button, select) {
+        padding-inline: 6px;
+    }
+}
 </style></head>
-<body>
-	<main class="auth-screen" id="auth-screen">
-		<div class="auth-layout">
-			<section class="auth-story" aria-label="Selamat datang ke Roda">
-				<div class="auth-brand"><div class="auth-brand-mark" aria-hidden="true">R</div><div class="auth-brand-name">roda</div></div>
-				<div class="auth-story-copy"><span class="auth-kicker">Perjalanan anda, cara anda</span><h1>Sewa kereta. Jalan ikut cara anda.</h1><p>Log masuk untuk mengurus tempahan, atau cipta akaun untuk bermula.</p></div>
-				<div class="auth-perks"><span>Pilihan kereta pelbagai</span><span>Tempahan lebih mudah</span></div>
-			</section>
-			<section class="auth-panel" aria-labelledby="auth-title">
-				<h2 id="auth-title">Selamat datang</h2>
-				<p class="auth-subtitle" id="auth-subtitle">Log masuk ke akaun Roda anda.</p>
-				<div class="auth-mode-switch" role="tablist" aria-label="Jenis akaun">
-					<button class="auth-mode-button active" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-form">Daftar masuk</button>
-					<button class="auth-mode-button" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-form">Akaun baharu</button>
-				</div>
+<body data-account="guest">
+	<dialog id="auth-screen" class="auth-screen" aria-labelledby="auth-title" aria-describedby="auth-context auth-subtitle">
+		<section class="auth-panel" aria-labelledby="auth-title">
+			<div class="auth-heading">
+				<div class="auth-brand-mark" aria-hidden="true">R</div>
+				<button class="icon-button" id="auth-close" type="button" aria-label="Tutup dialog akaun" data-guest-en-label="Close account dialog"><span aria-hidden="true">×</span></button>
+			</div>
+			<h2 id="auth-title">Selamat datang</h2>
+			<p class="auth-subtitle" id="auth-subtitle">Log masuk ke akaun Roda anda.</p>
+			<p id="auth-context" role="status" hidden></p>
+			<div class="auth-mode-switch" id="auth-mode-switch" data-mode="login" role="tablist" aria-label="Jenis akaun">
+				<button class="auth-mode-button active" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">Daftar masuk</button>
+				<button class="auth-mode-button" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-panel" tabindex="-1">Akaun baharu</button>
+			</div>
+			<div class="auth-form-stack" id="auth-forms">
 				<p class="auth-message" id="auth-message" role="alert" hidden></p>
-				<form class="auth-form" id="login-form" autocomplete="on">
-					<div class="auth-field"><label for="login-email">Alamat e-mel</label><input id="login-email" name="email" type="email" autocomplete="username" required placeholder="nama@email.com"></div>
-					<div class="auth-field"><label for="login-password">Kata laluan</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata laluan"></div>
-					<button class="primary-button auth-submit" type="submit">Log masuk</button>
-				</form>
-				<form class="auth-form" id="register-form" autocomplete="on" hidden>
-					<div class="auth-field"><label for="register-name">Nama penuh</label><input id="register-name" name="name" autocomplete="name" required minlength="2" placeholder="Nama anda"></div>
-					<div class="auth-field"><label for="register-email">Alamat e-mel</label><input id="register-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
-					<div class="auth-field"><label for="register-password">Kata laluan</label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Sekurang-kurangnya 8 aksara"></div>
-					<div class="auth-field"><label for="register-confirm">Sahkan kata laluan</label><input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Masukkan semula kata laluan"></div>
-					<label class="auth-terms"><input id="register-terms" type="checkbox" required><span>Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.</span></label>
-					<button class="primary-button auth-submit" type="submit">Cipta akaun</button>
-				</form>
-				<p class="auth-security-note">Akaun dan tempahan disimpan dalam database melalui pelayan PHP. Gunakan sambungan XAMPP untuk menjalankan sistem ini.</p>
-			</section>
-		</div>
-	</main>
-	<div class="app-shell" id="app-shell" hidden>
+				<div class="auth-form-panel" id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+					<form class="auth-form" id="login-form" method="post" autocomplete="on">
+						<div class="auth-field"><label for="login-email">Alamat e-mel</label><input id="login-email" name="email" type="email" autocomplete="username" required placeholder="nama@email.com"></div>
+						<div class="auth-field"><label for="login-password">Kata laluan</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata laluan"></div>
+						<button class="primary-button auth-submit" type="submit">Log masuk</button>
+					</form>
+				</div>
+				<div class="auth-form-panel" id="register-panel" role="tabpanel" aria-labelledby="register-tab" aria-hidden="true" inert hidden>
+					<form class="auth-form" id="register-form" method="post" autocomplete="on">
+						<div class="auth-field"><label for="register-name">Nama penuh</label><input id="register-name" name="name" autocomplete="name" required minlength="2" placeholder="Nama anda"></div>
+						<div class="auth-field"><label for="register-email">Alamat e-mel</label><input id="register-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+						<div class="auth-field"><label for="register-password">Kata laluan</label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Sekurang-kurangnya 8 aksara"></div>
+						<div class="auth-field"><label for="register-confirm">Sahkan kata laluan</label><input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Masukkan semula kata laluan"></div>
+						<label class="auth-terms"><input id="register-terms" type="checkbox" required><span>Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.</span></label>
+						<button class="primary-button auth-submit" type="submit">Cipta akaun</button>
+					</form>
+				</div>
+			</div>
+		</section>
+	</dialog>
+	<div class="app-shell" id="app-shell">
+		<header class="guest-header">
+			<div class="guest-header-inner">
+				<a class="guest-brand" href="#guest-home" aria-label="Laman utama Roda" data-guest-en-label="Roda home">
+					<span class="brand-mark" aria-hidden="true">R</span><span class="brand-name">roda</span>
+				</a>
+				<nav class="guest-navigation" aria-label="Navigasi utama" data-guest-en-label="Main navigation">
+					<a href="#fleet-results" data-guest-en="Find cars">Cari kereta</a>
+					<a href="#how-it-works" data-guest-en="How it works">Cara sewaan</a>
+				</nav>
+				<div class="guest-account">
+					<div id="guest-preferences"></div>
+					<button class="primary-button" id="guest-sign-in" type="button" data-guest-en="Sign in">Log masuk</button>
+				</div>
+			</div>
+		</header>
 		<aside class="sidebar" aria-label="Navigasi utama">
 			<div class="brand">
 				<div class="brand-mark" aria-hidden="true">R</div>
@@ -1760,6 +2109,9 @@ html[data-theme=dark] .auth-mode-button.active {
 				<button class="nav-link" type="button" data-view-target="bookings-view" aria-label="Tempahan saya">
 					<span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6m-6 3h4"/></svg></span> Tempahan saya
 				</button>
+                <button class="nav-link" type="button" id="manage-portal" data-view-target="payment-view" aria-label="Payment &amp; Verification">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-13 5h3m3 0 2 2 4-4"/></svg></span> Payment &amp; Verification
+                </button>
 			</nav>
 			<div class="sidebar-spacer"></div>
 			<div class="help-box"><strong>Perlukan bantuan?</strong><p>Pasukan kami sedia membantu setiap hari, 8 pagi hingga 10 malam.</p><a href="tel:+60392123555">Hubungi 03-9212 3555</a></div>
@@ -1776,9 +2128,18 @@ html[data-theme=dark] .auth-mode-button.active {
 			</header>
 
 			<main class="content">
-				<section class="view active" id="fleet-view" aria-labelledby="page-title">
+				<section class="guest-hero" id="guest-home" aria-labelledby="guest-hero-title">
+					<div class="guest-hero-copy">
+						<h1 id="guest-hero-title" data-guest-en="A rental car for your next trip.">Kereta sewa untuk perjalanan anda.</h1>
+						<p data-guest-en="Compare cars and rental rates by pickup location, dates and vehicle type.">Bandingkan kereta dan kadar sewaan mengikut lokasi ambil, tarikh dan jenis kereta.</p>
+						<a class="primary-button guest-hero-cta" href="#fleet-search"><span data-guest-en="Browse cars">Lihat kereta</span><span aria-hidden="true">↓</span></a>
+					</div>
+					<div class="guest-hero-art" aria-hidden="true"><div class="guest-route"></div></div>
+				</section>
+				<section class="view active" id="fleet-view" aria-labelledby="fleet-heading">
 					<div class="page-heading"><div><h1 id="page-title">Perjalanan bermula di sini.</h1><p>Pilih kereta yang sesuai, tetapkan tarikh, dan tempah dalam beberapa langkah.</p></div><div class="date-note" id="today-label"></div></div>
 
+					<div id="fleet-search" tabindex="-1"></div>
 					<form class="search-panel" id="search-form">
 						<div class="search-grid">
 							<div class="field"><label for="location-filter">Lokasi ambil</label><div class="field-control"><select id="location-filter"><option value="Semua lokasi">Semua lokasi</option><option value="Bandaraya Melaka">Bandaraya Melaka</option><option value="Seremban">Seremban</option><option value="Putrajaya">Putrajaya</option><option value="Selangor">Selangor</option><option value="Kuala Lumpur">Kuala Lumpur</option><option value="KLIA">KLIA</option><option value="Johor Bahru">Johor Bahru</option><option value="Pulau Pinang">Pulau Pinang</option><option value="Kuantan">Kuantan</option><option value="Besut">Besut</option><option value="Kuala Terengganu">Kuala Terengganu</option></select><span class="chevron" aria-hidden="true">⌄</span></div></div>
@@ -1795,8 +2156,8 @@ html[data-theme=dark] .auth-mode-button.active {
 						<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3 5 6v5c0 4.6 2.8 8.1 7 10 4.2-1.9 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><div><div class="stat-value">Dilindungi</div><div class="stat-label">Perlindungan asas termasuk</div></div></div>
 					</div>
 
-					<div class="section-heading">
-						<div><h2>Kereta untuk anda</h2><p id="result-count" aria-live="polite">Memuatkan senarai kereta</p></div>
+					<div class="section-heading" id="fleet-results" tabindex="-1">
+						<div><h2 id="fleet-heading">Kereta untuk anda</h2><p id="result-count" aria-live="polite">Memuatkan senarai kereta</p></div>
 						<div class="filters" aria-label="Tapis kereta">
 							<button class="filter-chip active" type="button" data-category="Semua">Semua</button>
 							<button class="filter-chip" type="button" data-category="Kompak">Kompak</button>
@@ -1807,6 +2168,24 @@ html[data-theme=dark] .auth-mode-button.active {
 						</div>
 					</div>
 					<div class="cars-grid" id="cars-grid"></div>
+				</section>
+
+				<section class="guest-guide" id="how-it-works" aria-labelledby="guest-guide-title">
+					<h2 id="guest-guide-title" data-guest-en="How it works">Cara sewaan</h2>
+					<ol>
+						<li>
+							<h3 data-guest-en="Choose your car">Pilih kereta</h3>
+							<p data-guest-en="Enter your pickup location and rental dates to see which cars suit your trip.">Masukkan lokasi ambil dan tarikh sewaan untuk mencari kereta yang sesuai.</p>
+						</li>
+						<li>
+							<h3 data-guest-en="Request a booking">Minta tempahan</h3>
+							<p data-guest-en="Sign in or create an account to fill in your details and submit a booking request.">Log masuk atau cipta akaun untuk mengisi butiran dan menghantar permintaan tempahan.</p>
+						</li>
+						<li>
+							<h3 data-guest-en="Manage your booking">Urus tempahan</h3>
+							<p data-guest-en="Check your booking status, payment information and licence verification in your account.">Semak status tempahan, maklumat pembayaran dan pengesahan lesen dalam akaun anda.</p>
+						</li>
+					</ol>
 				</section>
 
 				<section class="view" id="bookings-view" aria-labelledby="booking-page-title">
@@ -1830,7 +2209,7 @@ html[data-theme=dark] .auth-mode-button.active {
 						<p class="profile-note">Ini ialah prototaip tempatan. Dalam sistem produksi, kata laluan tidak sepatutnya dipaparkan atau disimpan sebagai teks biasa.</p>
 					</div>
 				</section>
-			<section hidden id="payment-view"></section>
+			<section class="view" id="payment-view" aria-labelledby="payment-title"><div class="page-heading"><div><h1 id="payment-title">Payment &amp; Verification</h1><p>Urus pembayaran dan pengesahan lesen anda.</p></div></div><div id="payment-message" role="status" aria-live="polite"></div><div id="payment-content"></div></section>
 </main>
 		</div>
 	</div>
@@ -1839,7 +2218,7 @@ html[data-theme=dark] .auth-mode-button.active {
 		<section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
 			<div class="modal-header"><div><h2 id="modal-title">Tempah kereta</h2><p id="modal-description">Lengkapkan butiran untuk menghantar permintaan tempahan.</p></div><button class="icon-button" id="close-modal" type="button" aria-label="Tutup borang tempahan"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 			<div class="modal-car"><img id="modal-car-image" src="" alt=""><div><strong id="modal-car-name"></strong><span id="modal-car-detail"></span></div></div>
-			<form id="booking-form">
+			<form id="booking-form" method="post">
 				<div class="form-grid">
 					<div class="form-field"><label for="customer-name">Nama penuh</label><input id="customer-name" name="name" autocomplete="name" required minlength="2" placeholder="Nama seperti kad pengenalan"></div>
 					<div class="form-field"><label for="customer-phone">Nombor telefon</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Contoh: 0123456789"></div>
@@ -1849,19 +2228,32 @@ html[data-theme=dark] .auth-mode-button.active {
 							<div class="form-field full"><label for="booking-location">Lokasi ambil</label><select id="booking-location" name="location" required><option value="Bandaraya Melaka">Bandaraya Melaka</option><option value="Seremban">Seremban</option><option value="Putrajaya">Putrajaya</option><option value="Selangor">Selangor</option><option value="Kuala Lumpur">Kuala Lumpur</option><option value="KLIA">KLIA</option><option value="Johor Bahru">Johor Bahru</option><option value="Pulau Pinang">Pulau Pinang</option><option value="Kuantan">Kuantan</option><option value="Besut">Besut</option><option value="Kuala Terengganu">Kuala Terengganu</option></select></div>
 				</div>
 				<div class="price-breakdown" id="price-breakdown" aria-live="polite"></div>
-				<div class="form-grid" style="margin-top:18px">
-<div class="form-field full"><h3>Pengesahan lesen</h3></div>
-<div class="form-field"><label>Nombor lesen<input name="licence" id="checkout-licence" required maxlength="80"></label></div>
-<div class="form-field"><label>Tarikh tamat lesen<input name="expiry" id="checkout-expiry" type="date" required></label></div>
-<div class="form-field full"><h3>Pembayaran</h3><label>Kaedah pembayaran<select name="method" id="checkout-method"><option value="Cash">Tunai</option><option value="Bank">Pindahan bank</option><option value="QR">QR</option></select></label></div>
-<div class="form-field full" id="checkout-qr" hidden><button type="button" id="checkout-show-qr" class="primary-button">Papar kod QR</button><p id="checkout-bank" style="white-space:pre-line"></p><label>Rujukan bank<input name="reference" maxlength="100"></label><label>Resit pembayaran<input name="receipt" type="file" accept="image/png,image/jpeg"></label></div>
-<div class="form-field full"><p id="checkout-note">Bayar jumlah penuh semasa pengambilan kereta. Admin akan mengesahkan pembayaran.</p></div>
-</div><button class="primary-button modal-submit" type="submit">Hantar tempahan dan pembayaran</button>
-				<p class="fine-print">Pembayaran dan lesen tertakluk kepada pengesahan admin.</p>
+				<div class="form-grid checkout-section">
+					<div class="form-field full"><h3 data-guest-en="Licence verification">Pengesahan lesen</h3></div>
+					<div class="form-field"><label for="checkout-licence" data-guest-en="Licence number">Nombor lesen</label><input name="licence" id="checkout-licence" required maxlength="80"></div>
+					<div class="form-field"><label for="checkout-expiry" data-guest-en="Licence expiry date">Tarikh tamat lesen</label><input name="expiry" id="checkout-expiry" type="date" required></div>
+					<div class="form-field full"><h3 data-guest-en="Payment">Pembayaran</h3><label for="checkout-method" data-guest-en="Payment method">Kaedah pembayaran</label><select name="method" id="checkout-method"><option value="Cash" data-guest-en="Cash">Tunai</option><option value="Bank" data-guest-en="Bank transfer">Pindahan bank</option><option value="QR">DuitNow QR</option></select></div>
+					<div class="form-field full" id="checkout-qr" hidden>
+						<button type="button" id="checkout-show-qr" class="secondary-button" data-guest-en="Show QR code">Papar kod QR</button>
+						<p id="checkout-bank" hidden></p>
+						<label for="checkout-reference" data-guest-en="Payment reference">Rujukan pembayaran</label><input id="checkout-reference" name="reference" maxlength="100">
+						<label for="checkout-receipt" data-guest-en="Payment receipt">Resit pembayaran</label><input id="checkout-receipt" name="receipt" type="file" accept="image/png,image/jpeg">
+					</div>
+					<p class="form-field full" id="checkout-note" role="status"></p>
+				</div>
+				<p id="booking-error" role="alert" hidden></p>
+				<button class="primary-button modal-submit" type="submit" data-guest-en="Submit booking">Hantar tempahan</button>
+				<p class="fine-print" data-guest-en="Staff will verify your payment and licence.">Pembayaran dan lesen tertakluk kepada pengesahan admin.</p>
 			</form>
 		</section>
 	</div>
-	<dialog id="checkout-qr-dialog" style="max-width:90vw;width:360px;border:1px solid #c9a04b;border-radius:18px;padding:24px;background:var(--surface, Canvas);color:CanvasText;text-align:center"><h3>Imbas kod QR</h3><img id="checkout-image" style="width:100%;max-width:280px" alt="QR"><p id="checkout-qr-amount"></p><button type="button" class="primary-button" id="checkout-close-qr">Tutup</button></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
+	<dialog id="checkout-qr-dialog" aria-labelledby="checkout-qr-title">
+		<h2 id="checkout-qr-title" data-guest-en="Scan the QR code">Imbas kod QR</h2>
+		<img id="checkout-image" alt="DuitNow QR">
+		<p id="checkout-qr-amount"></p>
+		<button type="button" class="primary-button" id="checkout-close-qr" data-guest-en="Close">Tutup</button>
+	</dialog>
+	<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 	
 <script>
@@ -1869,12 +2261,22 @@ html[data-theme=dark] .auth-mode-button.active {
     'use strict';
     const sessionKey = 'roda-session-v1';
     const authScreen = document.getElementById('auth-screen');
-    const appShell = document.getElementById('app-shell');
+    const authContext = document.getElementById('auth-context');
+    const adminReturn = document.getElementById('admin-return');
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
     const authMessage = document.getElementById('auth-message');
-    const loginTab = document.getElementById('login-tab');
-    const registerTab = document.getElementById('register-tab');
+    const authSwitch = document.getElementById('auth-mode-switch');
+    const authForms = document.getElementById('auth-forms');
+    const authModes = {
+        login: { tab: document.getElementById('login-tab'), panel: document.getElementById('login-panel') },
+        register: { tab: document.getElementById('register-tab'), panel: document.getElementById('register-panel') }
+    };
+    const reducedAuthMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let authMode = 'login';
+    let authMotion = [];
+    let nextAccountAction = null;
+    let sessionCheck = 0;
     async function apiRequest(action, payload) {
         const response = await fetch('api.php?action=' + encodeURIComponent(action), {
             method: 'POST',
@@ -1887,48 +2289,180 @@ html[data-theme=dark] .auth-mode-button.active {
         return result;
     }
     window.rodaApi = apiRequest;
-    function readSession() {
-        try {
-            const session = JSON.parse(sessionStorage.getItem(sessionKey) || 'null');
-            return session && session.email && session.name ? session : null;
-        }
-        catch (error) {
-            return null;
-        }
-    }
     function showMessage(text, isSuccess) {
         authMessage.textContent = text;
         authMessage.classList.toggle('success', Boolean(isSuccess));
         authMessage.hidden = !text;
     }
-    function setMode(mode) {
+    function settleAuthMotion() {
+        authMotion.forEach(function (animation) { animation.cancel(); });
+        authMotion = [];
+        authForms.classList.remove('is-transitioning');
+        authForms.style.removeProperty('--auth-leaving-top');
+        for (const [mode, { panel }] of Object.entries(authModes)) {
+            panel.classList.remove('is-leaving');
+            panel.hidden = mode !== authMode;
+        }
+    }
+    function setMode(mode, animate = true) {
+        if (mode === authMode) {
+            showMessage('');
+            return;
+        }
         const isRegister = mode === 'register';
-        loginForm.hidden = isRegister;
-        registerForm.hidden = !isRegister;
-        loginTab.classList.toggle('active', !isRegister);
-        registerTab.classList.toggle('active', isRegister);
-        loginTab.setAttribute('aria-selected', String(!isRegister));
-        registerTab.setAttribute('aria-selected', String(isRegister));
+        const previous = authModes[authMode].panel;
+        const { panel: next, tab: selectedTab } = authModes[mode];
+        const canAnimate = animate && !reducedAuthMotion.matches && 'inert' in previous && typeof authForms.animate === 'function';
+        const startHeight = canAnimate ? authForms.getBoundingClientRect().height : 0;
+        const previousTop = canAnimate ? previous.offsetTop : 0;
+        const offset = isRegister ? 9 : -9;
+        const exitStyle = canAnimate ? getComputedStyle(previous) : null;
+        const entryStyle = canAnimate && !next.hidden ? getComputedStyle(next) : null;
+        const exitStart = { opacity: exitStyle?.opacity ?? 1, transform: exitStyle?.transform ?? 'none' };
+        const entryStart = { opacity: entryStyle?.opacity ?? 0, transform: entryStyle?.transform ?? `translateX(${offset}px)` };
+        settleAuthMotion();
+        authMode = mode;
+        if (!animate)
+            authSwitch.dataset.motion = 'off';
+        authSwitch.dataset.mode = mode;
+        for (const [key, { tab }] of Object.entries(authModes)) {
+            tab.classList.toggle('active', key === mode);
+            tab.setAttribute('aria-selected', String(key === mode));
+            tab.tabIndex = key === mode ? 0 : -1;
+        }
+        if (previous.contains(document.activeElement))
+            selectedTab.focus({ preventScroll: true });
+        previous.inert = true;
+        previous.setAttribute('aria-hidden', 'true');
+        next.inert = false;
+        next.removeAttribute('aria-hidden');
+        next.hidden = false;
         document.getElementById('auth-title').textContent = isRegister ? 'Cipta akaun baharu' : 'Selamat datang';
         document.getElementById('auth-subtitle').textContent = isRegister ? 'Daftar sekali untuk mengurus semua tempahan anda.' : 'Log masuk ke akaun Roda anda.';
         showMessage('');
-    }
-    function activateAccount(user) {
-        const activeUser = { name: user.name, email: user.email };
-        try {
-            sessionStorage.setItem(sessionKey, JSON.stringify(activeUser));
-        }
-        catch (error) {
-            showMessage('Sesi log masuk tidak dapat disimpan dalam pelayar ini.');
+        if (!canAnimate) {
+            previous.hidden = true;
+            if (!animate) {
+                // Commit the indicator position before restoring its transition.
+                void authSwitch.offsetWidth;
+                delete authSwitch.dataset.motion;
+            }
             return;
         }
-        window.rodaCurrentUser = activeUser;
-        authScreen.hidden = true;
-        appShell.hidden = false;
-        window.dispatchEvent(new CustomEvent('roda:authenticated', { detail: activeUser }));
+        authForms.style.setProperty('--auth-leaving-top', previousTop + 'px');
+        previous.classList.add('is-leaving');
+        authForms.classList.add('is-transitioning');
+        const endHeight = authForms.getBoundingClientRect().height;
+        const easing = 'cubic-bezier(.22,.75,.24,1)';
+        const height = authForms.animate({ height: [startHeight + 'px', endHeight + 'px'] }, { duration: 260, easing });
+        const exit = previous.animate([exitStart, { opacity: 0, transform: `translateX(${-offset}px)` }], { duration: 140, easing, fill: 'forwards' });
+        const entry = next.animate([entryStart, { opacity: 1, transform: 'none' }], { duration: 220, easing });
+        authMotion = [height, exit, entry];
+        height.onfinish = function () {
+            if (authMotion[0] === height)
+                settleAuthMotion();
+        };
     }
-    loginTab.addEventListener('click', function () { setMode('login'); });
-    registerTab.addEventListener('click', function () { setMode('register'); });
+    window.rodaOpenAuth = function ({ mode = 'login', carName, afterSignIn } = {}) {
+        nextAccountAction = afterSignIn || null;
+        authContext.replaceChildren();
+        authContext.hidden = !carName;
+        if (carName) {
+            const car = document.createElement('strong');
+            car.textContent = carName;
+            authContext.append(car, document.createElement('br'), 'Log masuk atau cipta akaun untuk meneruskan tempahan.');
+        }
+        setMode(mode, false);
+        if (!authScreen.open)
+            authScreen.showModal();
+        authModes[mode].tab.focus();
+    };
+    function setAccount(user, admin = false, interactive = false) {
+        ++sessionCheck;
+        const activeUser = user ? { name: user.name, email: user.email } : null;
+        const prompted = authScreen.open;
+        const continueAfterSignIn = activeUser && prompted ? nextAccountAction : null;
+        try {
+            if (activeUser)
+                sessionStorage.setItem(sessionKey, JSON.stringify(activeUser));
+            else
+                sessionStorage.removeItem(sessionKey);
+        }
+        catch (error) {
+            // The server session still works when browser storage is disabled.
+        }
+        nextAccountAction = null;
+        if (prompted)
+            authScreen.close();
+        window.rodaCurrentUser = activeUser;
+        document.body.dataset.account = activeUser ? 'member' : 'guest';
+        adminReturn.hidden = !admin;
+        if (activeUser) {
+            window.dispatchEvent(new CustomEvent('roda:authenticated', { detail: activeUser }));
+            if (continueAfterSignIn)
+                continueAfterSignIn();
+            else if (interactive || prompted)
+                document.getElementById('profile-button').focus({ preventScroll: true });
+        }
+        else {
+            window.dispatchEvent(new Event('roda:logout'));
+            if (interactive)
+                document.getElementById('guest-sign-in').focus({ preventScroll: true });
+        }
+    }
+    async function checkAccount() {
+        const check = ++sessionCheck;
+        try {
+            const { user, admin } = await apiRequest('me');
+            if (check !== sessionCheck)
+                return;
+            const current = window.rodaCurrentUser;
+            if (current?.email !== user?.email || current?.name !== user?.name)
+                setAccount(user, admin);
+            else
+                adminReturn.hidden = !admin;
+        }
+        catch (error) {
+            // An unavailable account endpoint should not interrupt fleet browsing.
+        }
+    }
+    window.rodaSignOut = function () { setAccount(null, false, true); };
+    window.rodaCurrentUser = null;
+    window.addEventListener('pageshow', checkAccount);
+    document.getElementById('guest-sign-in').addEventListener('click', function () {
+        this.focus({ preventScroll: true });
+        window.rodaOpenAuth();
+    });
+    document.getElementById('auth-close').addEventListener('click', () => authScreen.close());
+    authScreen.addEventListener('close', function () {
+        if (!authScreen.open) {
+            nextAccountAction = null;
+            settleAuthMotion();
+            loginForm.querySelector('[type="password"]').value = '';
+            registerForm.querySelectorAll('[type="password"]').forEach(field => { field.value = ''; });
+        }
+    });
+    for (const [mode, { tab }] of Object.entries(authModes))
+        tab.addEventListener('click', function () { setMode(mode); });
+    authSwitch.addEventListener('keydown', function (event) {
+        const { key } = event;
+        let mode;
+        if (key === 'Home')
+            mode = 'login';
+        else if (key === 'End')
+            mode = 'register';
+        else if (key === 'ArrowLeft' || key === 'ArrowRight')
+            mode = authMode === 'login' ? 'register' : 'login';
+        else
+            return;
+        event.preventDefault();
+        setMode(mode);
+        authModes[mode].tab.focus({ preventScroll: true });
+    });
+    reducedAuthMotion.addEventListener('change', function (event) {
+        if (event.matches)
+            settleAuthMotion();
+    });
     loginForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (!loginForm.reportValidity())
@@ -1943,10 +2477,11 @@ html[data-theme=dark] .auth-mode-button.active {
                 location.replace('admin/dashboard.php');
                 return;
             }
-            activateAccount(result.user);
+            setAccount(result.user, false, true);
+            loginForm.reset();
         }
         catch (error) {
-            showMessage(error.message || 'Log masuk tidak tersedia. Buka laman melalui XAMPP.');
+            showMessage(error.message || 'Log masuk tidak tersedia. Sila cuba lagi.');
         }
         finally {
             submitButton.disabled = false;
@@ -1969,7 +2504,8 @@ html[data-theme=dark] .auth-mode-button.active {
         submitButton.disabled = true;
         try {
             const result = await apiRequest('register', { name: name, email: email, password: password });
-            activateAccount(result.user);
+            setAccount(result.user, false, true);
+            registerForm.reset();
         }
         catch (error) {
             showMessage(error.message || 'Akaun tidak dapat disimpan dalam database.');
@@ -1978,17 +2514,6 @@ html[data-theme=dark] .auth-mode-button.active {
             submitButton.disabled = false;
         }
     });
-    window.addEventListener('roda:logout', function () {
-        authScreen.hidden = false;
-        appShell.hidden = true;
-        loginForm.reset();
-        registerForm.reset();
-        setMode('login');
-        document.getElementById('login-email').focus();
-    });
-    window.rodaCurrentUser = null;
-    authScreen.hidden = Boolean(window.rodaCurrentUser);
-    appShell.hidden = !window.rodaCurrentUser;
 })();
 </script>
 
@@ -2021,14 +2546,22 @@ html[data-theme=dark] .auth-mode-button.active {
         changePasswordForm: document.getElementById('change-password-form'),
         modal: document.getElementById('booking-modal'),
         bookingForm: document.getElementById('booking-form'),
+        bookingError: document.getElementById('booking-error'),
+        checkoutExpiry: document.getElementById('checkout-expiry'),
+        qrDialog: document.getElementById('checkout-qr-dialog'),
         toast: document.getElementById('toast')
     };
     let currentUser = window.rodaCurrentUser || null;
     let bookings = [];
     let selectedCategory = 'Semua';
     let selectedCar = null;
+    let checkoutRevision = 0;
     let previousView = 'fleet-view';
     let toastTimer;
+    let accountRevision = 0;
+    let fleetRequest;
+    let fleetSnapshot;
+    let fleetFailed = false;
     async function loadBookings() {
         try {
             if (!currentUser || !window.rodaApi)
@@ -2060,7 +2593,7 @@ html[data-theme=dark] .auth-mode-button.active {
         return new Intl.DateTimeFormat('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }).format(dateFromInput(value));
     }
     function formatMoney(value) {
-        return new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR', maximumFractionDigits: 0 }).format(value);
+        return new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR' }).format(value);
     }
     function currentSearch() {
         return {
@@ -2094,8 +2627,8 @@ html[data-theme=dark] .auth-mode-button.active {
             filtered.sort((a, b) => b.rating - a.rating);
         return filtered;
     }
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     function carCard(car) {
-        const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         car = { ...car };
         for (const k of ["name", "category", "location", "image", "alt", "badge", "transmission", "fuel", "id"])
             car[k] = esc(car[k]);
@@ -2105,26 +2638,56 @@ html[data-theme=dark] .auth-mode-button.active {
             '<div class="car-specs"><span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m3-10a3 3 0 0 0 0-6m3 16v-2a6 6 0 0 0-4-5.7"/></svg>' + car.seats + ' tempat duduk</span><span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15M3 20h16M8 7h6v5H8zM17 8h2l2 3v6h-4"/></svg>' + car.transmission + '</span><span class="spec">⛽ ' + car.fuel + '</span></div>' +
             '<div class="car-footer"><div class="rating"><strong>★ ' + (car.rating ? car.rating.toFixed(1) : '—') + '</strong> (' + car.trips + ' sewaan)</div><button class="primary-button" type="button" data-book-car="' + car.id + '">Tempah</button></div></div></article>';
     }
-    async function loadLocations() { try {
-        const d = await window.rodaApi('fleet');
-        cars.splice(0, cars.length, ...d.vehicles.map(c => ({ ...c, price: Number(c.price), rating: 0, trips: Number(c.trips), alt: c.name, badge: c.category, image: c.image || 'vehicle-placeholder.svg', pickup: d.locations.find(x => x.car_id === c.id) })));
-        for (const id of ['location-filter', 'booking-location']) {
-            const sel = document.getElementById(id);
-            for (const c of cars)
-                if (!Array.from(sel.options).some(o => o.value === c.location))
-                    sel.add(new Option(c.location, c.location));
-        }
-        renderCars();
+    async function loadLocations() {
+        if (fleetRequest)
+            return fleetRequest;
+        fleetFailed = false;
+        if (!fleetSnapshot)
+            renderCars();
+        fleetRequest = (async function () {
+            try {
+                const data = await window.rodaApi('fleet');
+                const snapshot = JSON.stringify(data);
+                if (fleetSnapshot === snapshot)
+                    return;
+                const available = data.vehicles.filter(car => !Number(car.archived) && car.status === 'Available');
+                cars.splice(0, cars.length, ...available.map(car => ({ ...car, price: Number(car.price), rating: 0, trips: Number(car.trips), alt: car.name, badge: car.category, image: car.image || 'vehicle-placeholder.svg', pickup: data.locations.find(location => location.car_id === car.id) })));
+                fleetSnapshot = snapshot;
+                for (const id of ['location-filter', 'booking-location']) {
+                    const select = document.getElementById(id);
+                    for (const car of cars)
+                        if (!Array.from(select.options).some(option => option.value === car.location))
+                            select.add(new Option(car.location, car.location));
+                }
+                renderCars();
+            }
+            catch (error) {
+                if (!fleetSnapshot) {
+                    fleetFailed = true;
+                    renderCars();
+                }
+            }
+            finally {
+                fleetRequest = null;
+            }
+        })();
+        return fleetRequest;
     }
-    catch (e) {
-        showToast('Inventori tidak dapat dimuatkan. Import upgrade_v3.sql.');
-    } }
     window.addEventListener('pageshow', loadLocations);
     window.addEventListener('focus', loadLocations);
+    elements.grid.addEventListener('click', function (event) {
+        if (event.target.closest('[data-retry-fleet]'))
+            loadLocations();
+    });
     function renderCars() {
+        if (!fleetSnapshot) {
+            elements.resultCount.textContent = fleetFailed ? 'Senarai kereta tidak dapat dimuatkan.' : 'Memuatkan senarai kereta';
+            elements.grid.innerHTML = fleetFailed ? '<div class="empty-state"><strong>Inventori tidak dapat dimuatkan.</strong><button class="secondary-button" type="button" data-retry-fleet>Cuba lagi</button></div>' : '';
+            return;
+        }
         const filtered = getFilteredCars();
         elements.availableCount.textContent = String(filtered.length).padStart(2, '0');
-        elements.resultCount.textContent = filtered.length + (filtered.length === 1 ? ' kereta tersedia untuk pilihan anda' : ' kereta tersedia untuk pilihan anda');
+        elements.resultCount.textContent = filtered.length + ' kereta sepadan';
         if (filtered.length === 0) {
             elements.grid.innerHTML = '<div class="empty-state"><strong>Tiada kereta ditemui</strong>Cuba ubah lokasi, kategori atau tarikh pilihan anda.</div>';
             return;
@@ -2132,7 +2695,11 @@ html[data-theme=dark] .auth-mode-button.active {
         elements.grid.innerHTML = filtered.map(carCard).join('');
         elements.grid.querySelectorAll('[data-book-car]').forEach(b => { const c = cars.find(x => x.id === b.dataset.bookCar); const a = document.createElement('a'); a.className = 'pickup-link'; a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.pickup?.address || c.location + ', Malaysia'); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '⌖ ' + (c.pickup?.address || c.location); a.title = c.pickup?.updated_at || ''; b.closest('.car-body').append(a); });
         elements.grid.querySelectorAll('[data-book-car]').forEach(function (button) {
-            button.addEventListener('click', function () { openBooking(button.dataset.bookCar); });
+            button.addEventListener('click', function () {
+                // Safari does not always focus buttons activated by a pointer.
+                button.focus({ preventScroll: true });
+                openBooking(button.dataset.bookCar);
+            });
         });
     }
     function showToast(message) {
@@ -2146,18 +2713,22 @@ html[data-theme=dark] .auth-mode-button.active {
             return;
         const start = document.getElementById('booking-start').value;
         const end = document.getElementById('booking-end').value;
+        elements.checkoutExpiry.min = end;
         const days = start && end ? dayCount(start, end) : 0;
         const total = days > 0 ? selectedCar.price * days : 0;
-        const deposit = Math.round(total * .2);
         document.getElementById('price-breakdown').innerHTML =
             '<div class="price-line"><span>Kadar sewaan (' + (days > 0 ? days : 0) + ' hari × ' + formatMoney(selectedCar.price) + ')</span><strong>' + formatMoney(total) + '</strong></div>' +
-                '<div class="price-line"><span>Deposit anggaran (20%)</span><strong>' + formatMoney(deposit) + '</strong></div>' +
                 '<div class="price-line total"><span>Jumlah sewaan</span><strong>' + formatMoney(total) + '</strong></div>';
     }
     function openBooking(carId) {
-        selectedCar = cars.find(function (car) { return car.id === carId; });
-        if (!selectedCar)
+        const car = cars.find(item => item.id === carId);
+        if (!car)
             return;
+        if (!currentUser) {
+            window.rodaOpenAuth({ carName: car.name, afterSignIn: () => openBooking(carId) });
+            return;
+        }
+        selectedCar = car;
         const search = currentSearch();
         const today = localDateString(new Date());
         const start = search.start >= today ? search.start : today;
@@ -2171,16 +2742,33 @@ html[data-theme=dark] .auth-mode-button.active {
         document.getElementById('booking-start').value = start;
         document.getElementById('booking-end').value = search.end > start ? search.end : defaultEnd;
         document.getElementById('booking-location').value = search.location !== 'Semua lokasi' ? search.location : selectedCar.location;
+        const customerName = document.getElementById('customer-name');
+        const customerEmail = document.getElementById('customer-email');
+        customerName.value ||= currentUser.name;
+        customerEmail.value ||= currentUser.email;
         updatePriceBreakdown();
+        showBookingError('');
         elements.modal.classList.add('open');
-        window.rodaCheckoutLoad();
         document.body.style.overflow = 'hidden';
         document.getElementById('customer-name').focus();
+        window.rodaCheckoutLoad();
     }
-    function closeBooking() {
+    function closeBooking(restoreFocus = true) {
+        const wasOpen = elements.modal.classList.contains('open');
+        const carId = selectedCar?.id;
+        ++checkoutRevision;
+        window.rodaCheckoutClose?.();
         elements.modal.classList.remove('open');
         document.body.style.overflow = '';
         selectedCar = null;
+        if (restoreFocus && wasOpen) {
+            const cardButton = Array.from(elements.grid.querySelectorAll('[data-book-car]')).find(button => button.dataset.bookCar === carId);
+            cardButton?.focus({ preventScroll: true });
+        }
+    }
+    function showBookingError(message) {
+        elements.bookingError.textContent = message;
+        elements.bookingError.hidden = !message;
     }
     function renderBookings() {
         elements.bookingCount.textContent = bookings.length + (bookings.length === 1 ? ' tempahan' : ' tempahan');
@@ -2190,20 +2778,25 @@ html[data-theme=dark] .auth-mode-button.active {
             return;
         }
         elements.bookingList.innerHTML = bookings.slice().reverse().map(function (booking) {
-            const rawCar = cars.find(function (item) { return item.id === booking.carId; });
-            const car = rawCar ? { ...rawCar, name: rawCar.name.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), image: rawCar.image } : null;
-            const carName = car ? car.name : 'Kereta';
+            const carName = esc(booking.carName || cars.find(item => item.id === booking.carId)?.name || 'Kereta');
             const cancelled = booking.status === 'Dibatalkan';
-            return '<article class="booking-item"><div><div class="booking-car">' + carName + ' <span class="status' + (cancelled ? ' cancelled' : '') + '">' + booking.status + '</span></div><div class="booking-meta">Rujukan ' + booking.reference + '</div></div>' +
+            let cancellation = '';
+            if (booking.status === 'Menunggu pengesahan') {
+                cancellation = Number(booking.canCancel ?? 1)
+                    ? '<button class="danger-button" type="button" data-cancel-booking="' + esc(booking.id) + '">Batalkan tempahan</button>'
+                    : '<small>Hubungi admin untuk pembatalan.</small>';
+            }
+            return '<article class="booking-item"><div><div class="booking-car">' + carName + ' <span class="status' + (cancelled ? ' cancelled' : '') + '">' + esc(booking.status) + '</span></div><div class="booking-meta">Rujukan ' + esc(booking.reference) + '</div></div>' +
                 '<div><div class="booking-label">Tarikh sewaan</div><div class="booking-value">' + formatDate(booking.start) + ' – ' + formatDate(booking.end) + '</div></div>' +
-                '<div><div class="booking-label">Lokasi ambil</div><div class="booking-value">' + booking.location + '</div></div>' +
-                '<div class="booking-actions"><strong>' + formatMoney(booking.total) + '</strong>' + (booking.status !== 'Menunggu pengesahan' ? '' : '<button class="danger-button" type="button" data-cancel-booking="' + booking.id + '">Batalkan tempahan</button>') + '</div></article>';
+                '<div><div class="booking-label">Lokasi ambil</div><div class="booking-value">' + esc(booking.location) + '</div></div>' +
+                '<div class="booking-actions"><strong>' + formatMoney(booking.total) + '</strong>' + cancellation + '</div></article>';
         }).join('');
         elements.bookingList.querySelectorAll('[data-cancel-booking]').forEach(function (button) {
             button.addEventListener('click', function () { cancelBooking(button.dataset.cancelBooking); });
         });
     }
     async function cancelBooking(id) {
+        const revision = accountRevision;
         const booking = bookings.find(function (item) { return item.id === id; });
         if (!booking || booking.status === 'Dibatalkan')
             return;
@@ -2217,11 +2810,16 @@ html[data-theme=dark] .auth-mode-button.active {
             showToast(error.message || 'Tempahan tidak dapat dibatalkan.');
             return;
         }
+        if (revision !== accountRevision)
+            return;
         renderBookings();
         renderCars();
         showToast('Tempahan telah dibatalkan.');
     }
     async function updateAccountDisplay() {
+        if (!currentUser)
+            return;
+        const revision = accountRevision;
         const name = currentUser ? currentUser.name : 'Pengguna';
         const email = currentUser ? currentUser.email : '-';
         const initial = name.trim().charAt(0).toUpperCase() || 'R';
@@ -2231,8 +2829,11 @@ html[data-theme=dark] .auth-mode-button.active {
                 profile = (await window.rodaApi('profile')).profile;
         }
         catch (error) {
-            showToast(error.message || 'Profil tidak dapat dimuatkan.');
+            if (revision === accountRevision)
+                showToast(error.message || 'Profil tidak dapat dimuatkan.');
         }
+        if (revision !== accountRevision)
+            return;
         elements.userName.textContent = name;
         elements.userAvatar.replaceChildren();
         elements.profileAvatarButton.replaceChildren();
@@ -2256,13 +2857,16 @@ html[data-theme=dark] .auth-mode-button.active {
         elements.profilePasswordDisplay.textContent = 'Kata laluan disimpan dalam database';
     }
     function setView(viewId) {
+        if (!currentUser && viewId !== 'fleet-view')
+            return;
         const isPayment = viewId === 'payment-view';
         document.getElementById('payment-view').classList.toggle('active', isPayment);
         if (isPayment && window.rodaPaymentLoad)
             window.rodaPaymentLoad();
+        else
+            window.rodaPaymentClose?.();
         const isBookings = viewId === 'bookings-view';
         const isProfile = viewId === 'profile-view';
-        elements.fleetView.classList.toggle('active', !isBookings);
         elements.bookingsView.classList.toggle('active', isBookings);
         elements.profileView.classList.toggle('active', isProfile);
         elements.fleetView.classList.toggle('active', viewId === 'fleet-view');
@@ -2272,8 +2876,9 @@ html[data-theme=dark] .auth-mode-button.active {
             button.classList.toggle('active', active);
             button.setAttribute('aria-current', active ? 'page' : 'false');
         });
-        if (isBookings) { renderBookings(); if(window.rodaPaymentLoad) window.rodaPaymentLoad(); }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (isBookings)
+            renderBookings();
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
     function setDefaultDates() {
         const today = new Date();
@@ -2289,30 +2894,54 @@ html[data-theme=dark] .auth-mode-button.active {
         button.addEventListener('click', function () { setView(button.dataset.viewTarget); });
     });
     window.addEventListener('roda:authenticated', async function (event) {
+        const revision = ++accountRevision;
         currentUser = event.detail;
-        bookings = await loadBookings();
+        bookings = [];
+        elements.userName.textContent = currentUser.name;
         updateAccountDisplay();
+        const loadedBookings = await loadBookings();
+        if (revision !== accountRevision)
+            return;
+        bookings = loadedBookings;
         renderCars();
         renderBookings();
-        setView('fleet-view');
-        showToast('Log masuk berjaya. Selamat datang, ' + currentUser.name + '.');
     });
     window.addEventListener('roda:logout', function () {
-        closeBooking();
+        ++accountRevision;
+        closeBooking(false);
         currentUser = null;
         bookings = [];
+        previousView = 'fleet-view';
+        elements.bookingForm.reset();
+        elements.changePasswordForm.reset();
+        elements.changePasswordForm.hidden = true;
+        elements.profileName.textContent = '';
+        elements.profileEmail.textContent = '';
+        elements.profileNameDetail.textContent = '';
+        elements.profileEmailDetail.textContent = '';
+        elements.userName.textContent = '';
+        elements.userAvatar.replaceChildren();
+        elements.profileAvatarButton.replaceChildren();
+        renderBookings();
+        renderCars();
+        setView('fleet-view');
     });
     document.getElementById('logout-button').addEventListener('click', async function () {
+        this.disabled = true;
         try {
             await window.rodaApi('logout');
+            window.rodaSignOut();
+        }
+        catch (error) {
+            showToast(error.message || 'Log keluar tidak berjaya. Sila cuba lagi.');
         }
         finally {
-            sessionStorage.removeItem('roda-session-v1');
-            window.rodaCurrentUser = null;
-            window.dispatchEvent(new Event('roda:logout'));
+            this.disabled = false;
         }
     });
     document.getElementById('profile-button').addEventListener('click', function () {
+        if (!currentUser)
+            return;
         previousView = document.getElementById('payment-view').classList.contains('active') ? 'payment-view' : elements.bookingsView.classList.contains('active') ? 'bookings-view' : 'fleet-view';
         updateAccountDisplay();
         setView('profile-view');
@@ -2364,6 +2993,17 @@ html[data-theme=dark] .auth-mode-button.active {
             showToast('Kata laluan tidak dapat dikemas kini.');
         }
     });
+    const categoryFilter = document.getElementById('category-filter');
+    const categoryChips = document.querySelectorAll('.filter-chip');
+    function selectCategory(category) {
+        selectedCategory = category;
+        categoryFilter.value = category;
+        for (const chip of categoryChips) {
+            const selected = chip.dataset.category === category;
+            chip.classList.toggle('active', selected);
+            chip.setAttribute('aria-pressed', String(selected));
+        }
+    }
     document.getElementById('search-form').addEventListener('submit', function (event) {
         event.preventDefault();
         const search = currentSearch();
@@ -2372,25 +3012,21 @@ html[data-theme=dark] .auth-mode-button.active {
             showToast('Pilih tarikh ambil dan pulang yang sah.');
             return;
         }
-        selectedCategory = search.category;
-        document.querySelectorAll('.filter-chip').forEach(function (button) {
-            button.classList.toggle('active', button.dataset.category === selectedCategory);
-        });
+        selectCategory(search.category);
         renderCars();
+        if (!currentUser)
+            document.getElementById('fleet-results')?.scrollIntoView({ block: 'start' });
     });
-    document.querySelectorAll('.filter-chip').forEach(function (button) {
+    categoryChips.forEach(function (button) {
         button.addEventListener('click', function () {
-            selectedCategory = button.dataset.category;
-            document.getElementById('category-filter').value = selectedCategory;
-            document.querySelectorAll('.filter-chip').forEach(function (chip) { chip.classList.toggle('active', chip === button); });
+            selectCategory(button.dataset.category);
             renderCars();
         });
     });
     document.getElementById('sort-filter').addEventListener('change', renderCars);
     document.getElementById('location-filter').addEventListener('change', renderCars);
-    document.getElementById('category-filter').addEventListener('change', function () {
-        selectedCategory = this.value;
-        document.querySelectorAll('.filter-chip').forEach(function (button) { button.classList.toggle('active', button.dataset.category === selectedCategory); });
+    categoryFilter.addEventListener('change', function () {
+        selectCategory(this.value);
         renderCars();
     });
     document.getElementById('start-date').addEventListener('change', function () {
@@ -2410,15 +3046,22 @@ html[data-theme=dark] .auth-mode-button.active {
     document.getElementById('close-modal').addEventListener('click', closeBooking);
     elements.modal.addEventListener('click', function (event) { if (event.target === elements.modal)
         closeBooking(); });
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && elements.modal.classList.contains('open'))
-        closeBooking(); });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !elements.qrDialog.open && elements.modal.classList.contains('open'))
+            closeBooking();
+    });
     elements.bookingForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-        if (!elements.bookingForm.reportValidity())
+        const submit = elements.bookingForm.querySelector('[type="submit"]');
+        if (!currentUser || !selectedCar || submit.disabled || !elements.bookingForm.reportValidity())
             return;
+        showBookingError('');
+        const account = accountRevision;
+        const checkout = checkoutRevision;
+        const car = selectedCar;
         const values = new FormData(elements.bookingForm);
         if (!/^[0-9+() -]{8,18}$/.test(values.get('phone').trim())) {
-            showToast('Masukkan nombor telefon yang sah (8 hingga 18 aksara).');
+            showBookingError('Masukkan nombor telefon yang sah (8 hingga 18 aksara).');
             document.getElementById('customer-phone').focus();
             return;
         }
@@ -2426,26 +3069,27 @@ html[data-theme=dark] .auth-mode-button.active {
         const end = values.get('end');
         const days = dayCount(start, end);
         if (days < 1) {
-            showToast('Tarikh pulang mestilah selepas tarikh ambil.');
+            showBookingError('Tarikh pulang mestilah selepas tarikh ambil.');
             return;
         }
         if (start < localDateString(new Date())) {
-            showToast('Tarikh ambil tidak boleh pada masa lalu.');
+            showBookingError('Tarikh ambil tidak boleh pada masa lalu.');
             return;
         }
-        if (!isAvailable(selectedCar, start, end)) {
+        if (!isAvailable(car, start, end)) {
             closeBooking();
             showToast('Kereta ini baru sahaja ditempah untuk tarikh tersebut.');
             renderCars();
             return;
         }
         let reference;
-        const submit = elements.bookingForm.querySelector('button[type=submit]');
-        if(submit.disabled) return; submit.disabled=true;
+        submit.disabled = true;
         try {
             const payment = await window.rodaCheckoutPayload(values);
+            if (checkout !== checkoutRevision || account !== accountRevision)
+                return;
             const result = await window.rodaApi('create-booking', {
-                carId: selectedCar.id,
+                carId: car.id,
                 name: values.get('name').trim(),
                 phone: values.get('phone').trim(),
                 email: values.get('email').trim(),
@@ -2453,16 +3097,30 @@ html[data-theme=dark] .auth-mode-button.active {
                 start: start,
                 end: end,
                 days: days,
-                total: selectedCar.price * days, ...payment
+                total: car.price * days,
+                ...payment
             });
             reference = result.reference;
-            bookings = await loadBookings();
+            const loadedBookings = await loadBookings();
+            if (account !== accountRevision)
+                return;
+            bookings = loadedBookings;
         }
         catch (error) {
-            showToast(error.message || 'Tempahan tidak dapat disimpan dalam database.');
+            if (account === accountRevision && checkout === checkoutRevision)
+                showBookingError(error.message || 'Tempahan tidak dapat disimpan dalam database.');
             return;
-        } finally { submit.disabled=false; }
-        closeBooking();
+        }
+        finally {
+            submit.disabled = false;
+        }
+        if (checkout !== checkoutRevision) {
+            renderCars();
+            renderBookings();
+            showToast('Permintaan dihantar. Rujukan: ' + reference);
+            return;
+        }
+        closeBooking(false);
         elements.bookingForm.reset();
         renderCars();
         renderBookings();
@@ -2471,24 +3129,68 @@ html[data-theme=dark] .auth-mode-button.active {
     });
     document.getElementById('booking-start').min = localDateString(new Date());
     setDefaultDates();
-    updateAccountDisplay();
+    selectCategory(categoryFilter.value);
     renderCars();
 })();
 </script>
 <div class="roda-settings" id="roda-settings"><button type="button" id="theme-toggle" aria-label="Toggle theme">Dark mode</button><select id="language-toggle" aria-label="Language"><option value="ms">BM</option><option value="en">EN</option></select></div>
 <script>
 (() => {
-    const dict = { "Urus pembayaran dan pengesahan lesen anda.": "Manage your payments and licence verification.", "Selamat datang": "Welcome", "Perjalanan anda, cara anda": "Your journey, your way", "Sewa kereta. Jalan ikut cara anda.": "Rent a car. Travel your way.", "Log masuk untuk mengurus tempahan, atau cipta akaun untuk bermula.": "Sign in to manage bookings or create an account to get started.", "Pilihan kereta pelbagai": "Wide selection of cars", "Tempahan lebih mudah": "Easy booking", "Log masuk ke akaun Roda anda.": "Sign in to your Roda account.", "Daftar masuk": "Sign in", "Akaun baharu": "New account", "Alamat e-mel": "Email address", "Kata laluan": "Password", "Masukkan kata laluan": "Enter password", "Log masuk": "Sign in", "Nama penuh": "Full name", "Nama anda": "Your name", "Sekurang-kurangnya 8 aksara": "At least 8 characters", "Sahkan kata laluan": "Confirm password", "Masukkan semula kata laluan": "Re-enter password", "Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.": "I agree to use this account to manage rental bookings.", "Cipta akaun": "Create account", "Sewaan kereta anda": "Your car rental", "Cari kereta": "Find cars", "Tempahan saya": "My bookings", "Perlukan bantuan?": "Need help?", "Pasukan kami sedia membantu setiap hari, 8 pagi hingga 10 malam.": "Our team is available daily, 8 AM to 10 PM.", "Hubungi 03-9212 3555": "Call 03-9212 3555", "Laman utama": "Home", "Kembali": "Back", "Padam": "Delete", "Akaun sewaan anda": "Your rental account", "Log keluar": "Sign out", "Perjalanan bermula di sini.": "Your journey starts here.", "Pilih kereta yang sesuai, tetapkan tarikh, dan tempah dalam beberapa langkah.": "Choose a car, select your dates and book in a few steps.", "Lokasi ambil": "Pickup location", "Semua lokasi": "All locations", "Tarikh ambil": "Pickup date", "Tarikh pulang": "Return date", "Jenis kereta": "Car type", "Semua jenis": "All types", "Kompak": "Compact", "Kereta tersedia": "Available cars", "Tempahan dalam talian": "Online booking", "Dilindungi": "Protected", "Perlindungan asas termasuk": "Basic protection included", "Kereta untuk anda": "Cars for you", "Memuatkan senarai kereta": "Loading cars", "Semua": "All", "Disyorkan": "Recommended", "Harga terendah": "Lowest price", "Harga tertinggi": "Highest price", "Penilaian tertinggi": "Highest rating", "Semak tempahan akan datang atau urus tempahan anda.": "View upcoming bookings or manage your reservations.", "Jumlah rekod tempahan pada peranti ini": "Total booking records on this device", "Profil pengguna": "User profile", "Maklumat akaun sewaan anda pada peranti ini.": "Your rental account information on this device.", "Pengguna": "User", "Tekan ikon untuk tukar gambar": "Tap the icon to change your photo", "Gmail / alamat e-mel": "Gmail / email address", "Belum ditetapkan": "Not set", "Tukar kata laluan": "Change password", "Kata laluan semasa": "Current password", "Kata laluan baharu": "New password", "Sahkan kata laluan baharu": "Confirm new password", "Simpan kata laluan baharu": "Save new password", "Tempah kereta": "Book a car", "Lengkapkan butiran untuk menghantar permintaan tempahan.": "Complete the details to submit your booking request.", "Nama seperti kad pengenalan": "Name as shown on ID", "Nombor telefon": "Phone number", "Contoh: 0123456789": "Example: 0123456789", "Hantar permintaan tempahan": "Submit booking request", "Pembayaran dan lesen tertakluk kepada pengesahan admin.": "No payment is processed here. Confirmation and payment are arranged with the rental provider.", "Tempah": "Book", "Tiada kereta ditemui": "No cars found", "Cuba ubah lokasi, kategori atau tarikh pilihan anda.": "Try changing your location, category or dates.", "Deposit anggaran (20%)": "Estimated deposit (20%)", "Jumlah sewaan": "Rental total", "Belum ada tempahan": "No bookings yet", "Tempahan yang anda buat akan dipaparkan di sini.": "Your bookings will appear here.", "Tarikh sewaan": "Rental dates", "Batalkan tempahan": "Cancel Booking", "Batalkan": "Cancel", "Dibatalkan": "Cancelled", "Disahkan": "Confirmed", "Automatik": "Automatic", "Manual": "Manual", "Petrol": "Petrol", "Akaun dan tempahan disimpan dalam database melalui pelayan PHP. Gunakan sambungan XAMPP untuk menjalankan sistem ini.": "Accounts and bookings are stored through the PHP server. Use XAMPP to run this system.", "Ini ialah prototaip tempatan. Dalam sistem produksi, kata laluan tidak sepatutnya dipaparkan atau disimpan sebagai teks biasa.": "This is a local prototype. In production, passwords must not be displayed or stored as plain text." };
-    Object.assign(dict, {"Pindahan bank":"Bank transfer","Papar kod QR":"Show QR code","Imbas kod QR":"Scan QR code","Tutup":"Close","Pengesahan lesen": "Licence verification", "Nombor lesen": "Licence number", "Tarikh tamat lesen": "Licence expiry date", "Pembayaran": "Payment", "Kaedah pembayaran": "Payment method", "Tunai": "Cash", "Rujukan bank": "Bank reference", "Resit pembayaran": "Payment receipt", "Hantar tempahan dan pembayaran": "Submit booking & payment", "Pembayaran dan lesen tertakluk kepada pengesahan admin.": "Payment and licence are subject to admin verification.", "Bayar jumlah penuh semasa pengambilan kereta. Admin akan mengesahkan pembayaran.": "Pay the full amount at pickup. Admin will verify payment.", "Imbas QR, bayar jumlah penuh dan muat naik resit.": "Scan the QR, pay the full amount and upload your receipt.", "QR belum tersedia. Pilih tunai.": "QR is unavailable. Choose cash.", "Menunggu pengesahan": "Pending verification", "Diluluskan": "Approved", "Ditolak": "Rejected", "Sedang disewa": "Ongoing", "Selesai": "Completed", "Kata laluan disimpan dalam database": "Password stored in database", "Tukar gambar profil": "Change profile picture", "Tutup borang tempahan": "Close booking form", "Tarikh pulang mestilah selepas tarikh ambil.": "Return date must be after pickup date.", "Tarikh ambil tidak boleh pada masa lalu.": "Pickup date cannot be in the past.", "Tempahan telah dibatalkan.": "Booking cancelled.", "Pilih tarikh ambil dan pulang yang sah.": "Select valid pickup and return dates.", "Kereta": "Car", "SUV": "SUV", "Available": "Available", "Back to Admin": "Back to Admin", "Kadar sewaan": "Rental rate"});
+    const dict = { "Urus pembayaran dan pengesahan lesen anda.": "Manage your payments and licence verification.", "Selamat datang": "Welcome", "Perjalanan anda, cara anda": "Your journey, your way", "Sewa kereta. Jalan ikut cara anda.": "Rent a car. Travel your way.", "Log masuk untuk mengurus tempahan, atau cipta akaun untuk bermula.": "Sign in to manage bookings or create an account to get started.", "Pilihan kereta pelbagai": "Wide selection of cars", "Tempahan lebih mudah": "Easy booking", "Log masuk ke akaun Roda anda.": "Sign in to your Roda account.", "Daftar masuk": "Sign in", "Akaun baharu": "New account", "Alamat e-mel": "Email address", "Kata laluan": "Password", "Masukkan kata laluan": "Enter password", "Log masuk": "Sign in", "Nama penuh": "Full name", "Nama anda": "Your name", "Sekurang-kurangnya 8 aksara": "At least 8 characters", "Sahkan kata laluan": "Confirm password", "Masukkan semula kata laluan": "Re-enter password", "Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.": "I agree to use this account to manage rental bookings.", "Cipta akaun": "Create account", "Sewaan kereta anda": "Your car rental", "Cari kereta": "Find cars", "Tempahan saya": "My bookings", "Perlukan bantuan?": "Need help?", "Pasukan kami sedia membantu setiap hari, 8 pagi hingga 10 malam.": "Our team is available daily, 8 AM to 10 PM.", "Hubungi 03-9212 3555": "Call 03-9212 3555", "Laman utama": "Home", "Kembali": "Back", "Padam": "Delete", "Akaun sewaan anda": "Your rental account", "Log keluar": "Sign out", "Perjalanan bermula di sini.": "Your journey starts here.", "Pilih kereta yang sesuai, tetapkan tarikh, dan tempah dalam beberapa langkah.": "Choose a car, select your dates and book in a few steps.", "Lokasi ambil": "Pickup location", "Semua lokasi": "All locations", "Tarikh ambil": "Pickup date", "Tarikh pulang": "Return date", "Jenis kereta": "Car type", "Semua jenis": "All types", "Kompak": "Compact", "Kereta tersedia": "Available cars", "Tempahan dalam talian": "Online booking", "Dilindungi": "Protected", "Perlindungan asas termasuk": "Basic protection included", "Kereta untuk anda": "Cars for you", "Memuatkan senarai kereta": "Loading cars", "Semua": "All", "Disyorkan": "Recommended", "Harga terendah": "Lowest price", "Harga tertinggi": "Highest price", "Penilaian tertinggi": "Highest rating", "Semak tempahan akan datang atau urus tempahan anda.": "View upcoming bookings or manage your reservations.", "Jumlah rekod tempahan pada peranti ini": "Total booking records on this device", "Profil pengguna": "User profile", "Maklumat akaun sewaan anda pada peranti ini.": "Your rental account information on this device.", "Pengguna": "User", "Tekan ikon untuk tukar gambar": "Tap the icon to change your photo", "Gmail / alamat e-mel": "Gmail / email address", "Belum ditetapkan": "Not set", "Tukar kata laluan": "Change password", "Kata laluan semasa": "Current password", "Kata laluan baharu": "New password", "Sahkan kata laluan baharu": "Confirm new password", "Simpan kata laluan baharu": "Save new password", "Tempah kereta": "Book a car", "Lengkapkan butiran untuk menghantar permintaan tempahan.": "Complete the details to submit your booking request.", "Nama seperti kad pengenalan": "Name as shown on ID", "Nombor telefon": "Phone number", "Contoh: 0123456789": "Example: 0123456789", "Hantar permintaan tempahan": "Submit booking request", "Tiada bayaran diproses di laman ini. Pengesahan dan urusan bayaran dibuat bersama pihak penyewaan.": "No payment is processed here. Confirmation and payment are arranged with the rental provider.", "Tempah": "Book", "Tiada kereta ditemui": "No cars found", "Cuba ubah lokasi, kategori atau tarikh pilihan anda.": "Try changing your location, category or dates.", "Deposit anggaran (20%)": "Estimated deposit (20%)", "Jumlah sewaan": "Rental total", "Belum ada tempahan": "No bookings yet", "Tempahan yang anda buat akan dipaparkan di sini.": "Your bookings will appear here.", "Tarikh sewaan": "Rental dates", "Batalkan tempahan": "Cancel Booking", "Batalkan": "Cancel", "Dibatalkan": "Cancelled", "Disahkan": "Confirmed", "Automatik": "Automatic", "Manual": "Manual", "Petrol": "Petrol", "Akaun dan tempahan disimpan dalam database melalui pelayan PHP. Gunakan sambungan XAMPP untuk menjalankan sistem ini.": "Accounts and bookings are stored through the PHP server. Use XAMPP to run this system.", "Ini ialah prototaip tempatan. Dalam sistem produksi, kata laluan tidak sepatutnya dipaparkan atau disimpan sebagai teks biasa.": "This is a local prototype. In production, passwords must not be displayed or stored as plain text." };
+    dict["Cipta akaun baharu"] = "Create an account";
+    dict["Daftar sekali untuk mengurus semua tempahan anda."] = "Sign up once to manage all your bookings.";
+    dict["Log masuk atau cipta akaun untuk meneruskan tempahan."] = "Sign in or create an account to continue booking.";
+    dict["Log masuk tidak tersedia. Sila cuba lagi."] = "Sign-in is unavailable. Please try again.";
+    dict["Senarai kereta tidak dapat dimuatkan."] = "The vehicle list could not be loaded.";
+    dict["Inventori tidak dapat dimuatkan."] = "The fleet could not be loaded.";
+    dict["Cuba lagi"] = "Try again";
+    dict["Memuatkan senarai kereta"] = "Loading vehicles";
+    dict["1 kereta sepadan"] = "1 matching vehicle";
+    dict["Akaun"] = "Account";
+    dict["Hubungi admin untuk pembatalan."] = "Contact staff to cancel.";
+    const guestText = [...document.querySelectorAll('[data-guest-en]')].map(el => [el, el.textContent]);
+    const guestLabels = [...document.querySelectorAll('[data-guest-en-label]')].map(el => [el, el.getAttribute('aria-label')]);
+    const settings = document.getElementById('roda-settings');
+    const guestSettings = document.getElementById('guest-preferences');
+    const settingsAnchor = document.createComment('Account settings position');
+    settings.before(settingsAnchor);
+    function placeSettings() {
+        if (!document.body.dataset.account || document.body.dataset.account === 'guest')
+            guestSettings?.append(settings);
+        else
+            settingsAnchor.after(settings);
+    }
+    window.addEventListener('roda:authenticated', placeSettings);
+    window.addEventListener('roda:logout', placeSettings);
+    placeSettings();
     const originals = new WeakMap();
     const attrs = new WeakMap();
     let lang = localStorage.getItem('roda-language') || 'ms';
     let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
     const button = document.getElementById('theme-toggle'), select = document.getElementById('language-toggle');
     function translate(t) { let k = t.trim(); if (dict[k])
-        return t.replace(k, dict[k]); return t.replace(/(\d+) kereta tersedia untuk pilihan anda/g, '$1 cars available for your selection').replace(/(\d+) tempat duduk/g, '$1 seats').replace(/(\d+) sewaan/g, '$1 rentals').replace(/(\d+) tempahan/g, '$1 bookings').replace(/Rujukan /g, 'Reference ').replace(/Kadar sewaan/g, 'Rental rate').replace(/ hari/g, ' days').replace(/sehari/g, 'per day').replace(/Permintaan dihantar\. Rujukan:/g, 'Request submitted. Reference:').replace(/Log masuk berjaya\. Selamat datang,/g, 'Signed in. Welcome,').replace(/Kompak/g, 'Compact'); }
-    function apply() { observer.disconnect(); document.documentElement.lang = lang; document.documentElement.dataset.theme = theme; document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#191714' : '#f7f4ed'; button.textContent = theme === 'dark' ? (lang === 'ms' ? '☀ Mod cerah' : '☀ Light mode') : (lang === 'ms' ? '☾ Mod gelap' : '☾ Dark mode'); select.value = lang; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) {
-        if (n.parentElement.closest('script,style,#roda-settings,#payment-content,#payment-message'))
+        return t.replace(k, dict[k]); return t.replace(/(\d+) kereta sepadan/g, '$1 matching vehicles').replace(/(\d+) tempat duduk/g, '$1 seats').replace(/(\d+) sewaan/g, '$1 rentals').replace(/(\d+) tempahan/g, '$1 bookings').replace(/Rujukan /g, 'Reference ').replace(/Kadar sewaan/g, 'Rental rate').replace(/\/ hari/g, '/ day').replace(/ hari/g, ' days').replace(/sehari/g, 'per day').replace(/Kompak/g, 'Compact'); }
+    function apply() {
+        observer.disconnect();
+        document.documentElement.lang = lang;
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#191714' : '#f7f4ed';
+        button.textContent = theme === 'dark' ? (lang === 'ms' ? '☀ Mod cerah' : '☀ Light mode') : (lang === 'ms' ? '☾ Mod gelap' : '☾ Dark mode');
+        select.value = lang;
+        for (const [el, original] of guestText) {
+            const value = lang === 'en' ? el.dataset.guestEn : original;
+            if (el.textContent !== value)
+                el.textContent = value;
+        }
+        for (const [el, original] of guestLabels) {
+            const value = lang === 'en' ? el.dataset.guestEnLabel : original;
+            if (el.getAttribute('aria-label') !== value)
+                el.setAttribute('aria-label', value);
+        }
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let n;
+        while (n = w.nextNode()) {
+        if (n.parentElement.closest('script,style,#roda-settings,#payment-content,#payment-message,#checkout-note,#checkout-bank,#checkout-qr-amount,[data-guest-en]'))
             continue;
         let old = originals.get(n);
         if (!old || n.nodeValue !== old.last)
@@ -2498,7 +3200,7 @@ html[data-theme=dark] .auth-mode-button.active {
             n.nodeValue = v;
         old.last = v;
         originals.set(n, old);
-    } document.querySelectorAll('[placeholder], [aria-label]').forEach(el => { if (el.closest('#roda-settings'))
+    } document.querySelectorAll('[placeholder], [aria-label]').forEach(el => { if (el.closest('#roda-settings') || el.hasAttribute('data-guest-en-label'))
         return; let m = attrs.get(el) || {}; for (const a of ['placeholder', 'aria-label']) {
         if (!el.hasAttribute(a))
             continue;
@@ -2517,48 +3219,14 @@ html[data-theme=dark] .auth-mode-button.active {
 })();
 </script>
 <script>
-(() => { const b = document.getElementById('admin-return'); let seq = 0; async function sync() { const n = ++seq; b.hidden = true; try {
-    const d = await window.rodaApi('me');
-    if (n !== seq)
-        return;
-    if (d.user) {
-        const u = window.rodaCurrentUser;
-        if (!u || u.email !== d.user.email) {
-            sessionStorage.setItem('roda-session-v1', JSON.stringify(d.user));
-            window.rodaCurrentUser = d.user;
-            document.getElementById('auth-screen').hidden = true;
-            document.getElementById('app-shell').hidden = false;
-            window.dispatchEvent(new CustomEvent('roda:authenticated', { detail: d.user }));
-        }
-        b.hidden = !d.admin;
-    }
-    else if (window.rodaCurrentUser) {
-        sessionStorage.removeItem('roda-session-v1');
-        window.rodaCurrentUser = null;
-        window.dispatchEvent(new Event('roda:logout'));
-    }
-}
-catch (e) {
-    b.hidden = true;
-} } window.addEventListener('roda:authenticated', sync); window.addEventListener('roda:logout', () => { ++seq; b.hidden = true; }); window.addEventListener('pageshow', sync); })();
-</script><dialog id="welcome-tour" aria-labelledby="tour-title"><div class="tour-brand">RODA. <span id="tour-step"></span></div><div class="tour-art" id="tour-art"></div><div class="tour-progress" aria-hidden="true"><i></i><i></i><i></i></div><h2 id="tour-title"></h2><p id="tour-copy"></p><label class="tour-preference" style="display:flex;align-items:center;gap:9px;margin:16px 0;font-size:14px;cursor:pointer"><input id="tour-never" type="checkbox" style="width:17px;height:17px;accent-color:#c9a34f;margin:0;flex:none"><span id="tour-never-label"></span></label><div class="tour-actions"><button id="tour-skip" type="button"></button><button id="tour-next" type="button"></button></div></dialog>
-<script>
-(() => { let i = 0; const d = document.getElementById('welcome-tour'), $ = x => document.getElementById(x); const pages = [['Cari kereta pilihan anda', 'Find your perfect car', 'Pilih kereta dan tarikh perjalanan anda.', 'Choose a vehicle and your travel dates.', '01'], ['Tempah dan bayar', 'Book and pay', 'Pilih QR atau tunai semasa membuat tempahan.', 'Choose QR or cash during booking.', '02'], ['Ambil kereta dan jalan', 'Pick up and go', 'Semak lokasi pengambilan dan buka peta.', 'Check the pickup location and open maps.', '03']]; function draw() { let en = localStorage.getItem('roda-language') === 'en', p = pages[i]; $('tour-title').textContent = p[en ? 1 : 0]; $('tour-copy').textContent = p[en ? 3 : 2]; $('tour-art').innerHTML = '<span class="tour-number">' + p[4] + '</span><svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + ['<path d="M25 65V48l15-24h72l18 24v17H25Z M25 48h105 M40 65v12h-12V65 M126 65v12h-12V65 M43 54h12 M105 54h12"/><path d="M52 24l-9 24 M100 24l10 24"/>', '<rect x="34" y="19" width="92" height="62" rx="10"/><path d="M34 37h92 M46 65h22 M94 61l7 7 14-15"/>', '<path d="M80 84S49 53 49 35a31 31 0 0 1 62 0c0 18-31 49-31 49Z"/><circle cx="80" cy="35" r="11"/><path d="M24 84h25 M111 84h25"/>'][i] + '</svg>'; document.querySelectorAll('.tour-progress i').forEach((el, j) => el.classList.toggle('active', j <= i)); d.classList.remove('tour-change'); void d.offsetWidth; d.classList.add('tour-change'); $('tour-step').textContent = (i + 1) + ' / 3'; $('tour-never-label').textContent = en ? "Don't show this again" : 'Jangan tunjuk lagi'; $('tour-skip').textContent = en ? 'Skip' : 'Langkau'; $('tour-next').textContent = i === 2 ? (en ? 'Get started' : 'Mula sekarang') : (en ? 'Next' : 'Seterusnya'); } function close() { if ($('tour-never').checked)
-    localStorage.setItem('roda-onboarding-optout-v2', '1'); d.close(); } $('tour-skip').onclick = close; $('tour-next').onclick = () => { if (i === 2)
-    close();
-else {
-    i++;
-    draw();
-} }; d.addEventListener('cancel', e => { e.preventDefault(); close(); }); if (!localStorage.getItem('roda-onboarding-optout-v2')) {
-    draw();
-    d.showModal();
-} const nav = document.querySelector('.nav-list'); for (const [label, fn] of [['Akaun', () => $('profile-button').click()]]) {
-    let b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'nav-link mobile-extra';
-    b.textContent = label;
-    b.onclick = fn;
-    nav.append(b);
-} })();
-</script><script src="payment-ui.js?v=3"></script></body>
+(() => {
+    const profile = document.getElementById('profile-button');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'nav-link mobile-extra';
+    button.textContent = 'Akaun';
+    button.addEventListener('click', () => profile.click());
+    document.querySelector('.nav-list').append(button);
+})();
+</script><script src="payment-ui.js?v=4"></script></body>
 </html>

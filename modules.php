@@ -48,7 +48,7 @@ function modules(PDO $pdo, array $u, string $action, array $d): void {
     if($action==='admin-data' &&!$admin)respond(['error'=>'Admin access required'],403);
     if($action==='module-data'||$action==='admin-data'){
         $v=$q('SELECT licence,expiry,status FROM verification WHERE user_id=?',[$id])->fetch();
-        $b=$q('SELECT id,reference_code,car_id,total,status FROM bookings WHERE user_id=?',[$id])->fetchAll();
+        $b=$q('SELECT b.id,b.reference_code,b.car_id,v.name AS carName,b.total,b.status FROM bookings b LEFT JOIN vehicles v ON v.id=b.car_id COLLATE utf8mb4_unicode_ci WHERE b.user_id=? ORDER BY b.created_at DESC',[$id])->fetchAll();
         $p=$q('SELECT p.*,b.reference_code,d.method,d.receipt FROM payments p JOIN bookings b ON b.id=p.booking_id LEFT JOIN payment_details d ON d.payment_id=p.id WHERE b.user_id=?',[$id])->fetchAll();
         $r=['admin'=>$admin,'owner'=>$owner,'qr'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn()?:'', 'bank'=>$q("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn()?:'', 'locations'=>$q('SELECT * FROM vehicle_locations')->fetchAll(),'verification'=>$v,'bookings'=>$b,'payments'=>$p];
         if($admin&&$action==='admin-data'){

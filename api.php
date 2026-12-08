@@ -49,11 +49,13 @@ try {
     $data = input();
     if ($action === 'admin-fleet-save' && empty($data) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0)>0) respond(['error'=>'Empty request. Check PHP post_max_size.'],422);
     $pdo = db();
-    if ($action === 'fleet') {
-        respond(['vehicles'=>$pdo->query("SELECT v.id,v.name,v.category,v.price,v.seats,v.transmission,v.fuel,v.location,v.image,v.status,v.archived,(SELECT COUNT(*) FROM bookings b WHERE b.car_id=v.id AND b.status='Selesai') AS trips FROM vehicles v")->fetchAll(),'locations'=>$pdo->query('SELECT * FROM vehicle_locations')->fetchAll()]);
-    }
-    if ($action === 'vehicle-locations') {
-        respond(['locations'=>$pdo->query('SELECT * FROM vehicle_locations')->fetchAll()]);
+    if ($action === 'fleet' || $action === 'vehicle-locations') {
+        $locations = $pdo->query("SELECT l.car_id, l.address, l.updated_at FROM vehicle_locations l JOIN vehicles v ON v.id=l.car_id COLLATE utf8mb4_unicode_ci WHERE v.status='Available' AND v.archived=0")->fetchAll();
+        if ($action === 'vehicle-locations') {
+            respond(['locations' => $locations]);
+        }
+        $vehicles = $pdo->query("SELECT v.id, v.name, v.category, v.price, v.seats, v.transmission, v.fuel, v.location, v.image, v.status, v.archived, (SELECT COUNT(*) FROM bookings b WHERE b.car_id=v.id COLLATE utf8mb4_unicode_ci AND b.status='Selesai') AS trips FROM vehicles v WHERE v.status='Available' AND v.archived=0")->fetchAll();
+        respond(['vehicles' => $vehicles, 'locations' => $locations]);
     }
     if ($action === 'register') {
         $name = requiredString($data, 'name');
@@ -161,7 +163,12 @@ try {
         respond(['ok' => true]);
     }
     if ($action === 'bookings') {
-        $statement = $pdo->prepare('SELECT id, reference_code AS reference, car_id AS carId, name, phone, email, location, start_date AS start, end_date AS end, days, total, status, created_at AS createdAt FROM bookings WHERE user_id = ? ORDER BY created_at DESC');
+        $statement = $pdo->prepare("SELECT b.id, b.reference_code AS reference, b.car_id AS carId, v.name AS carName,
+            b.name, b.phone, b.email, b.location, b.start_date AS start, b.end_date AS end, b.days, b.total,
+            b.status, b.created_at AS createdAt, NOT EXISTS (
+                SELECT 1 FROM payments p WHERE p.booking_id=b.id AND p.status IN ('Pending','Approved')
+            ) AS canCancel
+            FROM bookings b LEFT JOIN vehicles v ON v.id=b.car_id COLLATE utf8mb4_unicode_ci WHERE b.user_id = ? ORDER BY b.created_at DESC");
         $statement->execute([$currentUser['id']]);
         respond(['bookings' => $statement->fetchAll()]);
     }

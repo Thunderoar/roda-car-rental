@@ -1,0 +1,8 @@
+DirectoryIndex SistemSewaanKereta.html
+Options -Indexes
+
+RedirectMatch 404 "(?i)(?:^|/)\.git(?:/|$)"
+
+<FilesMatch "(?i)^(?:config\.php|\.user\.ini|.*\.sql)$">
+    Require all denied
+</FilesMatch>
