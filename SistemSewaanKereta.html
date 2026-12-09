@@ -472,6 +472,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     transition: transform .4s ease;
     width: 100%;
 }
+.car-photo img[src^="fleet-photos/"], #modal-car-image[src^="fleet-photos/"] {
+    object-fit: contain;
+}
+.fleet-photo-credit {
+    font-size: 12px;
+    margin: 16px 0 0;
+    text-align: right;
+}
+.fleet-photo-credit a {
+    color: var(--green-dark);
+}
 .car-card:hover .car-photo img {
     transform: scale(1.035);
 }
@@ -805,6 +816,96 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     position: fixed;
     z-index: 10;
 }
+#booking-modal {
+    z-index: 40;
+}
+.booking-modal-layout {
+    width: min(100%, 620px);
+}
+.booking-modal-layout.has-booking-editor {
+    --booking-date-gap: 18px;
+    --booking-date-link: #ffdc7e;
+    align-items: start;
+    display: grid;
+    filter: drop-shadow(0 18px 30px #0004);
+    grid-template-areas: 'checkout' 'date-link' 'dates';
+    grid-template-rows: auto var(--booking-date-gap) auto;
+}
+.booking-modal-layout > .modal {
+    grid-area: checkout;
+}
+.booking-modal-layout.has-booking-editor > .modal,
+#booking-modal .booking-editor-panel {
+    box-shadow: none;
+}
+.booking-modal-layout.has-booking-editor::before {
+    background:
+        radial-gradient(circle, var(--booking-date-link) 3px, transparent 4px) left center / 8px 8px no-repeat,
+        radial-gradient(circle, var(--booking-date-link) 3px, transparent 4px) right center / 8px 8px no-repeat,
+        linear-gradient(var(--booking-date-link), var(--booking-date-link)) center / calc(100% - 6px) 3px no-repeat;
+    block-size: 10px;
+    content: '';
+    filter: drop-shadow(0 0 3px #ffdc7e80);
+    grid-area: date-link;
+    inline-size: var(--booking-date-gap);
+    place-self: center;
+    pointer-events: none;
+    transform: rotate(90deg);
+}
+#booking-modal .booking-editor-panel {
+    grid-area: dates;
+    margin: 0;
+    max-width: 100%;
+    padding: clamp(14px, 2.1vw, 20px);
+    position: relative;
+    width: 100%;
+}
+@media (min-width: 860px) {
+    .booking-modal-layout.has-booking-editor {
+        grid-template-areas: 'checkout date-link dates';
+        grid-template-columns: minmax(0, 1.5fr) var(--booking-date-gap) minmax(330px, 1fr);
+        grid-template-rows: auto;
+        width: min(100%, 980px);
+    }
+    .booking-modal-layout.has-booking-editor::before {
+        align-self: start;
+        margin-block-start: var(--booking-editor-link-center, 0px);
+        transform: translateY(-50%);
+    }
+}
+@media (max-width: 859px) {
+    #booking-modal:has(.has-booking-editor) {
+        align-items: flex-start;
+    }
+    #booking-modal .booking-editor-panel {
+        scroll-margin-block-start: var(--booking-date-gap);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .booking-modal-layout.has-booking-editor::before {
+        animation: booking-date-link-in .24s ease-out;
+    }
+    #booking-modal .booking-editor-panel:not([hidden]) {
+        animation: booking-date-panel-in .24s ease-out;
+    }
+    @keyframes booking-date-panel-in {
+        from { opacity: 0; transform: translateX(-12px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes booking-date-link-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @media (max-width: 859px) {
+        #booking-modal .booking-editor-panel:not([hidden]) {
+            animation-name: booking-date-panel-in-stacked;
+        }
+        @keyframes booking-date-panel-in-stacked {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: none; }
+        }
+    }
+}
 .modal-backdrop.open {
     display: flex;
 }
@@ -836,17 +937,697 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     font-size: 11px;
     margin: 6px 0 0;
 }
+#booking-form,
+#booking-form .checkout-step {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+#checkout-steps {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: grid;
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+}
+#checkout-steps li {
+    align-content: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    min-height: 30px;
+    padding: 5px 3px;
+    text-align: center;
+}
+#checkout-steps li[aria-current="step"] {
+    background: color-mix(in srgb, var(--lime) 22%, var(--paper));
+    border-color: color-mix(in srgb, var(--green) 35%, var(--line));
+    color: var(--ink);
+}
+#booking-form .journey-review {
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
 .checkout-section {
-    border-top: 1px solid var(--line);
-    margin-top: 18px;
-    padding-top: 15px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    min-width: 0;
+    padding: 12px;
 }
 .checkout-section h3 {
+    color: var(--ink);
+    font-size: .9375rem;
+    margin: 0 0 11px;
+}
+.checkout-section .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.checkout-section .form-field {
+    min-width: 0;
+}
+.checkout-section .form-field.full {
+    grid-column: 1 / -1;
+}
+.checkout-section .form-field label {
+    font-size: .75rem;
+    line-height: 1.25;
+}
+.checkout-section .form-field > input,
+.checkout-section .form-field > select {
+    font-size: .8125rem;
+    min-width: 0;
+}
+.checkout-payment-proof {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: grid;
+    gap: 9px;
+    padding: 10px;
+}
+.checkout-payment-proof h4 {
+    font-size: .8125rem;
     margin: 0;
 }
+.checkout-payment-proof button {
+    justify-self: start;
+}
+.checkout-review-grid {
+    display: grid;
+    gap: 9px 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+}
+.checkout-review-grid .full {
+    grid-column: 1 / -1;
+}
+.checkout-review-grid dt {
+    color: var(--muted);
+    font-size: .75rem;
+}
+.checkout-review-grid dd {
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 650;
+    margin: 3px 0 0;
+    overflow-wrap: anywhere;
+}
+.checkout-review-grid dd.checkout-review-amount {
+    color: var(--green-dark);
+}
+#booking-form .price-breakdown,
+#booking-form .fine-print {
+    margin: 0;
+}
+#booking-form .wizard-controls {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    margin: 0;
+}
+#checkout-back[hidden] + #checkout-next {
+    grid-column: 1 / -1;
+}
+#booking-form .wizard-controls button {
+    min-height: 44px;
+}
 #checkout-bank {
+    margin: 0;
     overflow-wrap: anywhere;
     white-space: pre-line;
+}
+.booking-dates-field {
+    --calendar-accent-border: var(--line);
+    --calendar-accent-surface: var(--paper);
+    background: color-mix(in srgb, var(--lime) 10%, var(--surface));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    min-width: 0;
+}
+.booking-dates-header {
+    align-items: center;
+    border-block-end: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 9px 12px;
+}
+.booking-dates-header h3 {
+    font-size: .875rem;
+    line-height: 1.25;
+    margin: 0;
+}
+.booking-dates-meta {
+    align-items: baseline;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: .75rem;
+    gap: 3px 8px;
+    margin-top: 2px;
+}
+#booking-dates-preview,
+#booking-car-preview {
+    color: var(--green-dark);
+    font-weight: 700;
+}
+.booking-dates-field:has(#booking-dates-preview:not([hidden])) {
+    border-color: color-mix(in srgb, var(--green) 55%, var(--line));
+}
+.booking-dates-header .secondary-button {
+    background: var(--paper);
+    border-color: var(--line);
+    color: var(--green-dark);
+    font-size: .75rem;
+    min-height: 36px;
+    padding: 6px 10px;
+}
+.booking-dates-header .secondary-button:hover {
+    border-color: var(--green);
+}
+.booking-car-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 16px;
+}
+.booking-car-section:has(#booking-car-preview:not([hidden])) {
+    border-color: var(--green);
+}
+.booking-car-section .modal-car {
+    background: transparent;
+    margin: 0;
+}
+#booking-car-editor {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    display: grid;
+    gap: 12px;
+    grid-template-rows: auto auto minmax(0, auto) auto;
+    max-height: calc(100dvh - 40px);
+}
+.booking-car-editor-header {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+}
+.booking-car-editor-header h2 {
+    font-size: 1.1875rem;
+    margin: 0;
+}
+#booking-car-editor-status {
+    color: var(--muted);
+    font-size: .8125rem;
+    margin: 0;
+}
+.booking-car-options {
+    border: 0;
+    margin: 0;
+    min-inline-size: 0;
+    overflow: auto;
+    padding: 3px;
+}
+.booking-car-option {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: auto 60px minmax(0, 1fr);
+    padding: 8px;
+}
+.booking-car-option + .booking-car-option {
+    margin-top: 7px;
+}
+.booking-car-option:has(:checked) {
+    background: color-mix(in srgb, var(--lime) 22%, var(--paper));
+    border-color: var(--green);
+}
+.booking-car-option input {
+    accent-color: var(--green);
+    margin: 0 2px;
+}
+.booking-car-option img {
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    object-fit: contain;
+    width: 100%;
+}
+.booking-car-option strong,
+.booking-car-option small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.booking-car-option small {
+    color: var(--muted);
+    margin: 3px 0;
+}
+#apply-booking-car {
+    width: 100%;
+}
+.booking-car-estimate {
+    align-items: baseline;
+    background: var(--surface);
+    border-radius: 8px;
+    display: flex;
+    font-size: .8125rem;
+    gap: 8px;
+    justify-content: space-between;
+    margin: 0 0 8px;
+    padding: 9px 10px;
+}
+#booking-dates-summary {
+    align-items: center;
+    display: grid;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    line-height: 1.25;
+    padding: 11px 12px 12px;
+}
+.booking-date-stop,
+.booking-date-stop dd {
+    margin: 0;
+    min-width: 0;
+}
+.booking-date-stop:last-child {
+    text-align: end;
+}
+.booking-date-stop dt {
+    color: var(--green-dark);
+    font-size: .75rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.booking-date-stop time {
+    font-size: clamp(.875rem, 3.8vw, 1rem);
+    font-weight: 700;
+}
+.booking-date-weekday {
+    color: var(--muted);
+    display: block;
+    font-size: .75rem;
+    margin-top: 3px;
+}
+#booking-calendar {
+    box-sizing: border-box;
+    padding: clamp(14px, 4vw, 26px);
+}
+#booking-calendar[open] {
+    display: flex;
+    flex-direction: column;
+}
+#booking-calendar > h2 {
+    font-size: 1.1875rem;
+}
+#booking-calendar .calendar-car {
+    font-size: .8125rem;
+    margin-bottom: 16px;
+}
+.calendar-navigation {
+    flex: none;
+    position: relative;
+}
+#booking-calendar .calendar-bar {
+    gap: 4px;
+    grid-template-columns: 32px 32px minmax(0, 1fr) 32px 32px;
+}
+#booking-calendar .calendar-bar button[data-month] {
+    width: 32px;
+}
+@media (max-width: 360px) {
+    #booking-calendar .calendar-bar {
+        grid-template-columns: 28px 28px minmax(0, 1fr) 28px 28px;
+    }
+    #booking-calendar .calendar-bar button[data-month] {
+        width: 28px;
+    }
+}
+#booking-calendar .calendar-bar button[data-month="-12"],
+#booking-calendar .calendar-bar button[data-month="12"] {
+    font-size: 20px;
+}
+#booking-calendar .calendar-month-trigger {
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    display: flex;
+    gap: 5px;
+    height: auto;
+    justify-content: center;
+    line-height: 1.2;
+    min-height: 36px;
+    min-width: 0;
+    padding: 4px 6px;
+    width: 100%;
+}
+#booking-calendar .calendar-month-trigger:not(:disabled):hover {
+    border-color: var(--green);
+}
+.calendar-month-trigger::after {
+    block-size: 5px;
+    border: solid var(--green-dark);
+    border-width: 0 1px 1px 0;
+    content: '';
+    flex: none;
+    inline-size: 5px;
+    transform: translateY(-1px) rotate(45deg);
+}
+#booking-calendar .calendar-month-trigger[aria-expanded="true"] {
+    border-color: var(--green);
+}
+.calendar-month-trigger[aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(225deg);
+}
+#booking-calendar .calendar-bar strong {
+    font-size: .9375rem;
+    overflow-wrap: anywhere;
+}
+#calendar-month-picker {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 10px 24px #0002;
+    inset-block-start: calc(100% + 4px);
+    inset-inline: 0;
+    max-block-size: min(270px, 55dvh);
+    overflow: hidden auto;
+    padding: 9px;
+    position: absolute;
+    z-index: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #calendar-month-picker {
+        animation: calendar-month-dropdown .16s ease-out;
+    }
+    @keyframes calendar-month-dropdown {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: none; }
+    }
+}
+.calendar-year-bar,
+.calendar-month-options {
+    align-items: center;
+    display: grid;
+    gap: 8px;
+}
+.calendar-year-bar {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+.calendar-year-bar button {
+    font-size: 20px;
+    min-height: 36px;
+    padding: 0;
+}
+.calendar-month-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.calendar-month-options button {
+    min-height: 40px;
+    overflow-wrap: anywhere;
+    padding: 5px;
+}
+.calendar-month-options [aria-current="date"] {
+    background: color-mix(in srgb, var(--lime) 20%, var(--paper));
+    border-color: var(--green-dark);
+}
+.calendar-month-options button:disabled,
+.calendar-year-bar button:disabled {
+    cursor: default;
+    opacity: .45;
+}
+.booking-calendar-dates {
+    min-block-size: min(156px, 34dvh);
+    overflow: hidden auto;
+    margin-inline: -4px;
+    padding-inline: 4px;
+}
+.calendar-page-clip {
+    display: flow-root;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+}
+#booking-calendar .journey-calendar {
+    margin-block: 12px 8px;
+}
+.booking-calendar-footer,
+.booking-calendar-feedback {
+    display: grid;
+    gap: 10px;
+}
+.booking-calendar-footer {
+    --calendar-accent-border: color-mix(in srgb, var(--green) 45%, var(--line));
+    --calendar-accent-surface: color-mix(in srgb, var(--lime) 18%, var(--paper));
+    border-block-start: 1px solid var(--line);
+    flex: none;
+    margin-top: 4px;
+    padding-block-start: 10px;
+}
+#booking-calendar .booking-calendar-next {
+    margin: 0;
+}
+#booking-calendar .journey-calendar button {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    display: grid;
+    font-family: inherit;
+    font-size: .875rem;
+    min-height: 36px;
+    min-width: 0;
+    padding: 0;
+    place-items: center;
+}
+#booking-calendar .journey-calendar button:disabled {
+    color: var(--muted);
+    opacity: .65;
+    text-decoration: line-through;
+}
+#booking-calendar .journey-calendar button.in-range {
+    background: var(--gold-gradient);
+    color: #292013;
+}
+#booking-calendar .journey-calendar button.selected {
+    background: #d4aa57;
+    border-color: #9b7431;
+    color: #292013;
+    font-weight: 700;
+    opacity: 1;
+    text-decoration: none;
+}
+#booking-calendar .journey-calendar button[aria-current="date"] {
+    border-color: var(--green-dark);
+}
+#booking-calendar .journey-calendar button:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+}
+.booking-calendar-summary {
+    background: var(--paper);
+    border: 1px solid var(--calendar-accent-border);
+    border-radius: 14px;
+    line-height: 1.25;
+}
+.calendar-trip-dates,
+.calendar-trip-estimate {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+}
+.calendar-trip-dates {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 3px;
+    padding: 8px 5px;
+}
+.calendar-trip-estimate,
+.booking-calendar-summary dd {
+    margin: 0;
+}
+.calendar-trip-date {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: inherit;
+    line-height: inherit;
+    min-width: 0;
+    padding: 6px 4px;
+    text-align: start;
+}
+.calendar-trip-date:not(:disabled) {
+    border-color: color-mix(in srgb, var(--muted) 25%, var(--line));
+}
+.calendar-trip-date[aria-pressed="true"] {
+    background: var(--calendar-accent-surface);
+    border-color: var(--calendar-accent-border);
+}
+.calendar-trip-date:not(:disabled):hover {
+    border-color: var(--calendar-accent-border);
+}
+.calendar-trip-date:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+}
+.calendar-trip-date:disabled {
+    cursor: default;
+}
+.calendar-trip-date:last-child,
+.calendar-trip-estimate > div:last-child {
+    text-align: end;
+}
+.calendar-trip-date-label,
+.booking-calendar-summary dt {
+    color: var(--green-dark);
+    display: block;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.calendar-trip-date-label {
+    align-items: center;
+    display: flex;
+    gap: 3px;
+}
+.calendar-trip-date:last-child .calendar-trip-date-label {
+    justify-content: end;
+}
+.calendar-trip-edit-icon {
+    flex: none;
+    font-size: .8125rem;
+    font-weight: 400;
+    line-height: 1;
+}
+.calendar-trip-date:disabled .calendar-trip-edit-icon {
+    display: none;
+}
+.calendar-trip-date time {
+    font-size: clamp(.875rem, 3.8vw, .9375rem);
+    font-weight: 700;
+}
+.calendar-trip-length {
+    font-size: .9375rem;
+    font-weight: 700;
+}
+.calendar-trip-weekday {
+    color: var(--muted);
+    display: block;
+    font-size: .75rem;
+    margin-top: 3px;
+}
+.calendar-trip-arrow {
+    background: var(--calendar-accent-surface);
+    border: 1px solid var(--calendar-accent-border);
+    border-radius: 50%;
+    color: var(--green-dark);
+    display: grid;
+    font-size: 1rem;
+    inline-size: 22px;
+    block-size: 22px;
+    place-items: center;
+}
+.calendar-trip-controls {
+    align-items: center;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: .75rem;
+    gap: 0 8px;
+    justify-content: space-between;
+    padding: 0 14px 6px;
+}
+.calendar-trip-edit-hint {
+    margin: 0;
+}
+.calendar-trip-reset {
+    background: transparent;
+    border: 0;
+    color: var(--green-dark);
+    font-weight: 700;
+    min-height: 28px;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.calendar-trip-estimate {
+    background: #30281c;
+    border-block-start: 1px solid var(--calendar-accent-border);
+    border-radius: 0 0 13px 13px;
+    color: #fff5df;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.calendar-trip-estimate dt {
+    color: #e2d2b4;
+}
+.calendar-trip-price {
+    color: #ffe29c;
+    font-size: clamp(1.125rem, 5vw, 1.3125rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+#booking-calendar .calendar-hint {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    margin: 0;
+    padding: 10px 12px;
+}
+#booking-calendar .calendar-instruction {
+    display: block;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+#booking-calendar .calendar-hint:is([data-step="pickup"], [data-step="return"]) {
+    background: var(--calendar-accent-surface);
+    border-color: var(--calendar-accent-border);
+    border-inline-start: 3px solid var(--green);
+}
+#booking-calendar .calendar-hint:is([data-step="pickup"], [data-step="return"]) .calendar-instruction {
+    font-size: .9375rem;
+    font-weight: 700;
+}
+#booking-calendar .calendar-pickup {
+    background: var(--paper);
+    border: 1px solid var(--calendar-accent-border);
+    border-radius: 999px;
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-top: 5px;
+    padding: 2px 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #booking-calendar .calendar-hint.calendar-prompt-nudge {
+        animation: calendar-prompt-nudge .55s ease-in-out .3s;
+    }
+    @keyframes calendar-prompt-nudge {
+        40% {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent);
+            transform: translateY(-2px);
+        }
+    }
 }
 #checkout-note {
     color: var(--muted);
@@ -1130,7 +1911,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .auth-field input::placeholder {
     color: #b3a688;
 }
-.auth-submit {
+.auth-submit, .booking-calendar-next {
     margin-top: 3px;
     min-height: 45px;
     width: 100%;
@@ -1687,6 +2468,11 @@ body[data-account="guest"] .content {
     max-width: 1280px;
     padding: 26px 32px 64px;
 }
+@media (prefers-reduced-motion: no-preference) {
+    html:has(body[data-account="guest"]) {
+        scroll-behavior: smooth;
+    }
+}
 body[data-account="guest"] :is(#guest-home, #fleet-search, #fleet-results, #how-it-works) {
     scroll-margin-top: 92px;
 }
@@ -1927,8 +2713,9 @@ dialog.auth-screen {
 dialog.auth-screen[open] {
     display: block;
 }
-dialog.auth-screen::backdrop {
+:is(dialog.auth-screen, dialog.availability-dialog)::backdrop {
     background: #171511ae;
+    backdrop-filter: none;
 }
 #auth-screen .auth-panel {
     box-shadow: none;
@@ -1944,7 +2731,7 @@ dialog.auth-screen::backdrop {
 .auth-heading .auth-brand-mark {
     margin-bottom: 14px;
 }
-#auth-close {
+#auth-close, #booking-calendar .booking-calendar-close {
     align-items: center;
     display: inline-flex;
     font-size: 24px;
@@ -2051,7 +2838,7 @@ dialog.auth-screen::backdrop {
 }
 
 /* Availability calendar: self-contained premium component */
-dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:26px;margin:auto;border:1px solid var(--line,#e8e2d6);border-radius:26px;background:var(--paper,#fffdf8);color:var(--ink,#292722);box-shadow:0 24px 90px #0005;overflow:auto;font:inherit;animation:journey-in .22s ease}dialog.availability-dialog::backdrop{background:#16130f80;backdrop-filter:blur(5px)}.availability-dialog>h2{font-size:21px;line-height:1.3;margin:0 40px 4px 0}.availability-dialog>button{position:absolute;top:18px;right:18px;width:36px;height:36px;padding:0;border-radius:50%;font-size:23px;line-height:1;display:grid;place-items:center}.availability-dialog .calendar-car{font-size:14px;color:var(--muted);margin:0 0 20px;padding:0}.availability-dialog .calendar-bar{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:10px;text-align:center;padding:8px;background:#b99a5310;border-radius:14px}.availability-dialog .calendar-bar button{width:36px;height:36px;padding:0;border-radius:10px;font-size:24px;line-height:1}.availability-dialog .calendar-bar button:disabled{opacity:.35;cursor:default}.availability-dialog .journey-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0;text-align:center}.availability-dialog .journey-calendar small{font-size:11px;font-weight:700;color:var(--muted);padding:5px 0}.availability-dialog .journey-calendar>span{display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:10px;font-size:13px;font-weight:600;min-width:0}.availability-dialog .free{background:#e4f1e8;color:#28603c}.availability-dialog .busy{background:#f9e2e2;color:#9d343b}.availability-dialog .maintenance{background:#f5e8c7;color:#805b15}.availability-dialog .past{background:#8881;color:var(--muted)}.availability-dialog .today{outline:2px solid #bd943e;outline-offset:-2px}.availability-dialog .calendar-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--line);font-size:12px}.calendar-legend>span{display:flex;align-items:center;gap:7px}.calendar-legend i{display:block;width:12px;height:12px;border-radius:4px;flex:none}.availability-dialog .calendar-hint{font-size:12px;color:var(--muted);margin:4px 0 0;padding:10px 12px;background:#b99a5310;border-radius:10px}html[data-theme=dark] .availability-dialog .free{background:#254536;color:#bce8c8}html[data-theme=dark] .availability-dialog .busy{background:#512d32;color:#ffc3c6}html[data-theme=dark] .availability-dialog .maintenance{background:#514326;color:#f4d78b}@media(max-width:420px){dialog.availability-dialog{padding:18px}.availability-dialog .journey-calendar{gap:4px}.availability-dialog .journey-calendar>span{font-size:12px}}@media(prefers-reduced-motion:reduce){dialog.availability-dialog{animation:none}}
+dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:26px;margin:auto;border:1px solid var(--line,#e8e2d6);border-radius:26px;background:var(--paper,#fffdf8);color:var(--ink,#292722);box-shadow:0 24px 90px #0005;overflow:auto;font:inherit;animation:journey-in .22s ease}.availability-dialog>h2{font-size:21px;line-height:1.3;margin:0 48px 4px 0}.availability-dialog>.booking-calendar-close{position:absolute;top:18px;right:18px}.availability-dialog .calendar-car{font-size:14px;color:var(--muted);margin:0 0 20px;padding:0}.availability-dialog .calendar-bar{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:10px;text-align:center;padding:8px;background:#b99a5310;border-radius:14px}.availability-dialog .calendar-bar button{width:36px;height:36px;padding:0;border-radius:10px;font-size:24px;line-height:1}.availability-dialog .calendar-bar button:disabled{opacity:.35;cursor:default}.availability-dialog .journey-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0;text-align:center}.availability-dialog .journey-calendar small{font-size:11px;font-weight:700;color:var(--muted);padding:5px 0}.availability-dialog .journey-calendar>span{display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:10px;font-size:13px;font-weight:600;min-width:0}.availability-dialog .free{background:#e4f1e8;color:#28603c}.availability-dialog .busy{background:#f9e2e2;color:#9d343b}.availability-dialog .maintenance{background:#f5e8c7;color:#805b15}.availability-dialog .past{background:#8881;color:var(--muted)}.availability-dialog .today{outline:2px solid #bd943e;outline-offset:-2px}.availability-dialog .calendar-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--line);font-size:12px}.calendar-legend>span{display:flex;align-items:center;gap:7px}.calendar-legend i{display:block;width:12px;height:12px;border-radius:4px;flex:none}.availability-dialog .calendar-hint{font-size:12px;color:var(--muted);margin:4px 0 0;padding:10px 12px;background:#b99a5310;border-radius:10px}html[data-theme=dark] .availability-dialog .free{background:#254536;color:#bce8c8}html[data-theme=dark] .availability-dialog .busy{background:#512d32;color:#ffc3c6}html[data-theme=dark] .availability-dialog .maintenance{background:#514326;color:#f4d78b}@media(max-width:420px){dialog.availability-dialog{padding:18px}.availability-dialog .journey-calendar{gap:4px}.availability-dialog .journey-calendar>span{font-size:12px}}@media(prefers-reduced-motion:reduce){dialog.availability-dialog{animation:none}}
 </style></head>
 <body data-account="guest">
 	<dialog id="auth-screen" class="auth-screen" aria-labelledby="auth-title" aria-describedby="auth-context auth-subtitle">
@@ -2141,7 +2928,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 					<div class="guest-hero-copy">
 						<h1 id="guest-hero-title" data-guest-en="A rental car for your next trip.">Kereta sewa untuk perjalanan anda.</h1>
 						<p data-guest-en="Compare cars and rental rates by pickup location, dates and vehicle type.">Bandingkan kereta dan kadar sewaan mengikut lokasi ambil, tarikh dan jenis kereta.</p>
-						<a class="primary-button guest-hero-cta" href="#fleet-search"><span data-guest-en="Browse cars">Lihat kereta</span><span aria-hidden="true">↓</span></a>
+						<a class="primary-button guest-hero-cta" href="#fleet-results"><span data-guest-en="Browse cars">Lihat kereta</span><span aria-hidden="true">↓</span></a>
 					</div>
 					<div class="guest-hero-art" aria-hidden="true"><div class="guest-route"></div></div>
 				</section>
@@ -2152,8 +2939,8 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 					<form class="search-panel" id="search-form">
 						<div class="search-grid">
 							<div class="field"><label for="location-filter">Lokasi ambil</label><div class="field-control"><select id="location-filter"><option value="Semua lokasi">Semua lokasi</option><option value="Bandaraya Melaka">Bandaraya Melaka</option><option value="Seremban">Seremban</option><option value="Putrajaya">Putrajaya</option><option value="Selangor">Selangor</option><option value="Kuala Lumpur">Kuala Lumpur</option><option value="KLIA">KLIA</option><option value="Johor Bahru">Johor Bahru</option><option value="Pulau Pinang">Pulau Pinang</option><option value="Kuantan">Kuantan</option><option value="Besut">Besut</option><option value="Kuala Terengganu">Kuala Terengganu</option></select><span class="chevron" aria-hidden="true">⌄</span></div></div>
-							<div class="field"><label for="start-date">Tarikh ambil</label><div class="field-control"><input id="start-date" type="date" required></div></div>
-							<div class="field"><label for="end-date">Tarikh pulang</label><div class="field-control"><input id="end-date" type="date" required></div></div>
+							<div class="field"><label for="start-date">Tarikh ambil</label><div class="field-control"><input id="start-date" type="date"></div></div>
+							<div class="field"><label for="end-date">Tarikh pulang</label><div class="field-control"><input id="end-date" type="date"></div></div>
 							<div class="field"><label for="category-filter">Jenis kereta</label><div class="field-control"><select id="category-filter"><option value="Semua">Semua jenis</option><option value="Kompak">Kompak</option><option value="Sedan">Sedan</option><option value="SUV">SUV</option><option value="Premium">Premium</option></select><span class="chevron" aria-hidden="true">⌄</span></div></div>
 							<button class="primary-button search-submit" type="submit"><span aria-hidden="true">⌕</span> Cari kereta</button>
 						</div>
@@ -2177,6 +2964,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 						</div>
 					</div>
 					<div class="cars-grid" id="cars-grid"></div>
+					<p class="fleet-photo-credit"><a href="fleet-photos/credits.html" data-guest-en="Photo credits">Kredit foto</a></p>
 				</section>
 
 				<section class="guest-guide" id="how-it-works" aria-labelledby="guest-guide-title">
@@ -2225,31 +3013,148 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 	</div>
 
 	<div class="modal-backdrop" id="booking-modal" role="presentation">
-		<section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
-			<div class="modal-header"><div><h2 id="modal-title">Tempah kereta</h2><p id="modal-description">Lengkapkan butiran untuk menghantar permintaan tempahan.</p></div><button class="icon-button" id="close-modal" type="button" aria-label="Tutup borang tempahan"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-			<div class="modal-car"><img id="modal-car-image" src="" alt=""><div><strong id="modal-car-name"></strong><span id="modal-car-detail"></span></div></div>
-			<form id="booking-form" method="post"><div id="checkout-steps" class="journey-steps"></div>
-				<div class="form-grid">
-					<div class="form-field"><label for="customer-name">Nama penuh</label><input id="customer-name" name="name" autocomplete="name" required minlength="2" placeholder="Nama seperti kad pengenalan"></div>
-					<div class="form-field"><label for="customer-phone">Nombor telefon</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Contoh: 0123456789"></div>
-					<div class="form-field full"><label for="customer-email">Alamat e-mel</label><input id="customer-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
-					<div class="form-field"><label for="booking-start">Tarikh ambil</label><input id="booking-start" name="start" type="date" required></div>
-					<div class="form-field"><label for="booking-end">Tarikh pulang</label><input id="booking-end" name="end" type="date" required></div>
-							<div class="form-field full"><label for="booking-location">Lokasi ambil</label><select id="booking-location" name="location" required><option value="Bandaraya Melaka">Bandaraya Melaka</option><option value="Seremban">Seremban</option><option value="Putrajaya">Putrajaya</option><option value="Selangor">Selangor</option><option value="Kuala Lumpur">Kuala Lumpur</option><option value="KLIA">KLIA</option><option value="Johor Bahru">Johor Bahru</option><option value="Pulau Pinang">Pulau Pinang</option><option value="Kuantan">Kuantan</option><option value="Besut">Besut</option><option value="Kuala Terengganu">Kuala Terengganu</option></select></div>
-				</div>
-				<div class="form-grid journey-trip"><div class="form-field"><label>Pickup time<input type="time" name="pickupTime" value="10:00" required></label></div><div class="form-field"><label>Return time<input type="time" name="returnTime" value="10:00" required></label></div><div class="form-field full"><label>Handover<select name="handover"><option value="Pickup">Self pickup</option><option value="Delivery">Delivery request</option></select></label><label id="delivery-field" hidden>Delivery address<input name="deliveryAddress" maxlength="255"></label></div></div><div class="price-breakdown" id="price-breakdown" aria-live="polite"></div>
-				<div class="form-grid" style="margin-top:18px">
-<div class="form-field full"><h3>Pengesahan lesen</h3></div>
-<div class="form-field"><label>Nombor lesen<input name="licence" id="checkout-licence" required maxlength="80"></label></div>
-<div class="form-field"><label>Tarikh tamat lesen<input name="expiry" id="checkout-expiry" type="date" required></label></div>
-<div class="form-field full"><h3>Pembayaran</h3><label>Kaedah pembayaran<select name="method" id="checkout-method"><option value="Cash">Tunai</option><option value="Bank">Pindahan bank</option><option value="QR">QR</option></select></label></div>
-<div class="form-field full"><label>Payment plan<select name="paymentPlan"><option value="full">Full payment</option><option value="deposit">20% deposit</option></select></label></div><div class="form-field full" id="checkout-qr" hidden><button type="button" id="checkout-show-qr" class="primary-button">Papar kod QR</button><p id="checkout-bank" style="white-space:pre-line"></p><label>Rujukan bank<input name="reference" maxlength="100"></label><label>Resit pembayaran<input name="receipt" type="file" accept="image/png,image/jpeg"></label></div>
-<div class="form-field full"><p id="checkout-note">Bayar jumlah penuh semasa pengambilan kereta. Admin akan mengesahkan pembayaran.</p></div>
-</div><p id="booking-error" role="alert" hidden></p>
-				<button class="primary-button modal-submit" type="submit">Hantar tempahan dan pembayaran</button>
-				<p class="fine-print">Pembayaran dan lesen tertakluk kepada pengesahan admin.</p>
-			</form>
+		<div class="booking-modal-layout" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+		<section class="modal">
+			<div class="modal-header"><div><h2 id="modal-title" tabindex="-1">Tempah kereta</h2><p id="modal-description">Lengkapkan butiran untuk menghantar permintaan tempahan.</p></div><button class="icon-button" id="close-modal" type="button" aria-label="Tutup borang tempahan"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+            <section class="booking-car-section" aria-labelledby="booking-car-title">
+                <div class="booking-dates-header">
+                    <div>
+                        <h3 id="booking-car-title" data-guest-en="Car">Kereta</h3>
+                        <span class="booking-dates-meta" id="booking-car-preview" data-guest-en="Preview" hidden>Pratonton</span>
+                    </div>
+                    <button class="secondary-button" id="change-booking-car" type="button" data-guest-en="Change car" aria-expanded="false" aria-controls="booking-car-editor">Ubah kereta</button>
+                </div>
+                <div class="modal-car" role="status" aria-atomic="true"><img id="modal-car-image" alt=""><div><strong id="modal-car-name"></strong><span id="modal-car-detail"></span></div></div>
+            </section>
+            <form id="booking-form" method="post" novalidate>
+                <ol id="checkout-steps" class="journey-steps" aria-label="Langkah tempahan" data-guest-en-label="Booking steps"></ol>
+                <div class="checkout-step" data-checkout-step="trip">
+                    <section class="booking-dates-field" aria-labelledby="booking-dates-title">
+                        <input id="booking-start" name="start" type="hidden">
+                        <input id="booking-end" name="end" type="hidden">
+                        <div class="booking-dates-header">
+                            <div>
+                                <h3 id="booking-dates-title" data-guest-en="Rental dates">Tarikh sewaan</h3>
+                                <div class="booking-dates-meta" role="status" aria-atomic="true">
+                                    <span id="booking-dates-duration"></span>
+                                    <span id="booking-dates-preview" data-guest-en="Preview" hidden>Pratonton</span>
+                                </div>
+                            </div>
+                            <button class="secondary-button" id="change-booking-dates" type="button" data-guest-en="Change dates" aria-expanded="false" aria-controls="booking-calendar">Ubah tarikh</button>
+                        </div>
+                        <div id="booking-dates-summary" role="status" aria-atomic="true">
+                            <dl class="booking-date-stop">
+                                <dt data-guest-en="Pickup date">Tarikh ambil</dt>
+                                <dd><time id="booking-pickup-display"></time><span id="booking-pickup-empty" hidden>—</span><span class="booking-date-weekday" id="booking-pickup-weekday"></span></dd>
+                            </dl>
+                            <span class="calendar-trip-arrow" aria-hidden="true">→</span>
+                            <dl class="booking-date-stop">
+                                <dt data-guest-en="Return date">Tarikh pulang</dt>
+                                <dd><time id="booking-return-display"></time><span id="booking-return-empty" hidden>—</span><span class="booking-date-weekday" id="booking-return-weekday"></span></dd>
+                            </dl>
+                        </div>
+                    </section>
+                    <section class="checkout-section" aria-labelledby="checkout-handover-title">
+                        <h3 id="checkout-handover-title" data-guest-en="Pickup and return">Pengambilan dan pemulangan</h3>
+                        <div class="form-grid">
+                            <div class="form-field full"><label for="booking-location">Lokasi ambil</label><select id="booking-location" name="location" required><option value="Bandaraya Melaka">Bandaraya Melaka</option><option value="Seremban">Seremban</option><option value="Putrajaya">Putrajaya</option><option value="Selangor">Selangor</option><option value="Kuala Lumpur">Kuala Lumpur</option><option value="KLIA">KLIA</option><option value="Johor Bahru">Johor Bahru</option><option value="Pulau Pinang">Pulau Pinang</option><option value="Kuantan">Kuantan</option><option value="Besut">Besut</option><option value="Kuala Terengganu">Kuala Terengganu</option></select></div>
+                            <div class="form-field"><label for="booking-pickup-time" data-guest-en="Pickup time">Masa ambil</label><input id="booking-pickup-time" type="time" name="pickupTime" value="10:00" required></div>
+                            <div class="form-field"><label for="booking-return-time" data-guest-en="Return time">Masa pulang</label><input id="booking-return-time" type="time" name="returnTime" value="10:00" required></div>
+                            <div class="form-field full">
+                                <label for="booking-handover" data-guest-en="Handover method">Cara serahan</label>
+                                <select id="booking-handover" name="handover"><option value="Pickup" data-guest-en="Self pickup">Ambil sendiri</option><option value="Delivery" data-guest-en="Delivery request">Permintaan penghantaran</option></select>
+                            </div>
+                            <div class="form-field full" id="delivery-field" hidden><label for="booking-delivery-address" data-guest-en="Delivery address">Alamat penghantaran</label><input id="booking-delivery-address" name="deliveryAddress" maxlength="255"></div>
+                        </div>
+                    </section>
+                    <section class="checkout-section" aria-labelledby="checkout-contact-title">
+                        <h3 id="checkout-contact-title" data-guest-en="Contact details">Maklumat hubungan</h3>
+                        <div class="form-grid">
+                            <div class="form-field"><label for="customer-name">Nama penuh</label><input id="customer-name" name="name" autocomplete="name" required minlength="2" placeholder="Nama seperti kad pengenalan"></div>
+                            <div class="form-field"><label for="customer-phone">Nombor telefon</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Contoh: 0123456789"></div>
+                            <div class="form-field full"><label for="customer-email">Alamat e-mel</label><input id="customer-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+                        </div>
+                    </section>
+                </div>
+                <div class="checkout-step" data-checkout-step="payment" hidden>
+                    <section class="checkout-section" aria-labelledby="checkout-licence-title">
+                        <h3 id="checkout-licence-title" data-guest-en="Driving licence">Lesen memandu</h3>
+                        <div class="form-grid">
+                            <div class="form-field"><label for="checkout-licence">Nombor lesen</label><input name="licence" id="checkout-licence" required maxlength="80"></div>
+                            <div class="form-field"><label for="checkout-expiry">Tarikh tamat lesen</label><input name="expiry" id="checkout-expiry" type="date" required></div>
+                        </div>
+                    </section>
+                    <section class="checkout-section" aria-labelledby="checkout-payment-title">
+                        <h3 id="checkout-payment-title">Pembayaran</h3>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label for="checkout-method">Kaedah pembayaran</label>
+                                <select name="method" id="checkout-method"><option value="Cash">Tunai</option><option value="Bank">Pindahan bank</option><option value="QR">QR</option></select>
+                            </div>
+                            <div class="form-field">
+                                <label for="checkout-payment-plan" data-guest-en="Payment plan">Pelan bayaran</label>
+                                <select id="checkout-payment-plan" name="paymentPlan"><option value="full" data-guest-en="Full payment">Bayaran penuh</option><option value="deposit" data-guest-en="20% deposit">Deposit 20%</option></select>
+                            </div>
+                            <section class="form-field full checkout-payment-proof" id="checkout-qr" aria-labelledby="checkout-proof-title" hidden>
+                                <h4 id="checkout-proof-title" data-guest-en="Payment proof">Bukti bayaran</h4>
+                                <button type="button" id="checkout-show-qr" class="secondary-button">Papar kod QR</button>
+                                <p id="checkout-bank" hidden></p>
+                                <div class="form-field"><label for="checkout-reference">Rujukan bank</label><input id="checkout-reference" name="reference" maxlength="100"></div>
+                                <div class="form-field"><label for="checkout-receipt">Resit pembayaran</label><input id="checkout-receipt" name="receipt" type="file" accept="image/png,image/jpeg"></div>
+                            </section>
+                            <div class="form-field full"><p id="checkout-note">Bayar jumlah penuh semasa pengambilan kereta. Admin akan mengesahkan pembayaran.</p></div>
+                        </div>
+                    </section>
+                </div>
+                <div class="checkout-step journey-review" data-checkout-step="review" hidden>
+                    <section class="checkout-section" aria-labelledby="review-trip-title">
+                        <h3 id="review-trip-title" data-guest-en="Trip details">Butiran perjalanan</h3>
+                        <dl class="checkout-review-grid">
+                            <div><dt data-guest-en="Pickup">Ambil</dt><dd data-review="pickup"></dd></div>
+                            <div><dt data-guest-en="Return">Pulang</dt><dd data-review="return"></dd></div>
+                            <div class="full"><dt data-guest-en="Handover">Serahan</dt><dd data-review="handover"></dd></div>
+                        </dl>
+                    </section>
+                    <section class="checkout-section" aria-labelledby="review-contact-title">
+                        <h3 id="review-contact-title" data-guest-en="Contact details">Maklumat hubungan</h3>
+                        <dl class="checkout-review-grid">
+                            <div><dt>Nama penuh</dt><dd data-review="name"></dd></div>
+                            <div><dt>Nombor telefon</dt><dd data-review="phone"></dd></div>
+                            <div class="full"><dt>Alamat e-mel</dt><dd data-review="email"></dd></div>
+                        </dl>
+                    </section>
+                    <section class="checkout-section" aria-labelledby="review-payment-title">
+                        <h3 id="review-payment-title">Pembayaran</h3>
+                        <dl class="checkout-review-grid">
+                            <div><dt>Kaedah pembayaran</dt><dd data-review="method"></dd></div>
+                            <div><dt data-review="amountLabel"></dt><dd class="checkout-review-amount" data-review="amount"></dd></div>
+                            <div class="full"><dt data-guest-en="Payment plan">Pelan bayaran</dt><dd data-review="plan"></dd></div>
+                        </dl>
+                    </section>
+                </div>
+                <div class="price-breakdown" id="price-breakdown" aria-live="polite"></div>
+                <p id="booking-error" role="alert" hidden></p>
+                <div class="wizard-controls">
+                    <button class="secondary-button" id="checkout-back" type="button" data-guest-en="Back" hidden>Kembali</button>
+                    <button class="primary-button" id="checkout-next" type="button" data-guest-en="Continue">Teruskan</button>
+                    <button class="primary-button modal-submit" type="submit" hidden>Hantar tempahan dan pembayaran</button>
+                </div>
+                <p class="fine-print" id="checkout-fine-print" hidden>Pembayaran dan lesen tertakluk kepada pengesahan admin.</p>
+            </form>
 		</section>
+            <section class="booking-editor-panel" id="booking-car-editor" aria-labelledby="booking-car-editor-title" hidden>
+                <div class="booking-car-editor-header">
+                    <h2 id="booking-car-editor-title" data-guest-en="Change car">Ubah kereta</h2>
+                    <button class="icon-button" id="close-booking-car-editor" type="button" aria-label="Tutup pemilih kereta" data-guest-en-label="Close car editor">×</button>
+                </div>
+                <p id="booking-car-editor-status" role="status"></p>
+                <fieldset class="booking-car-options" id="booking-car-options" aria-label="Kereta tersedia" data-guest-en-label="Available cars" hidden></fieldset>
+                <div>
+                    <p class="booking-car-estimate" id="booking-car-estimate" hidden><span data-guest-en="Estimated total">Anggaran sewaan</span><strong></strong></p>
+                    <button class="primary-button" id="apply-booking-car" type="button" data-guest-en="Apply car" disabled>Gunakan kereta</button>
+                </div>
+            </section>
+		</div>
 	</div>
 	<dialog id="checkout-qr-dialog" aria-labelledby="checkout-qr-title">
 		<h2 id="checkout-qr-title" data-guest-en="Scan the QR code">Imbas kod QR</h2>
@@ -2260,6 +3165,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 	<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 	
+<script src="booking-calendar.js?v=19"></script>
 <script>
 (function () {
     'use strict';
@@ -2288,8 +3194,11 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             body: JSON.stringify(payload || {})
         });
         const result = await response.json();
-        if (!response.ok)
-            throw new Error(result.error || 'Permintaan gagal.');
+        if (!response.ok) {
+            const error = new Error(result.error || 'Permintaan gagal.');
+            error.status = response.status;
+            throw error;
+        }
         return result;
     }
     window.rodaApi = apiRequest;
@@ -2532,6 +3441,14 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 (function () {
     'use strict';
     const cars = [];
+    const modelPhotos = {
+        "Perodua Axia": "fleet-photos/axia.webp",
+        "Honda City": "fleet-photos/city.webp",
+        "Toyota Corolla Altis": "fleet-photos/corolla.webp",
+        "Perodua Myvi": "fleet-photos/myvi.webp",
+        "Toyota Vellfire": "fleet-photos/vellfire.webp",
+        "Proton X50": "fleet-photos/x50.webp",
+    };
     const elements = {
         fleetView: document.getElementById('fleet-view'),
         bookingsView: document.getElementById('bookings-view'),
@@ -2566,6 +3483,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
     let selectedCategory = 'Semua';
     let selectedCar = null;
     let checkoutRevision = 0;
+    let bookingIntentRevision = 0;
     let previousView = 'fleet-view';
     let toastTimer;
     let accountRevision = 0;
@@ -2584,18 +3502,12 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             return [];
         }
     }
-    function localDateString(date) {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return year + '-' + month + '-' + day;
-    }
     function dateFromInput(value) {
         const parts = value.split('-').map(Number);
         return new Date(parts[0], parts[1] - 1, parts[2]);
     }
     function dayCount(start, end) {
-        return Math.round((dateFromInput(end) - dateFromInput(start)) / 86400000);
+        return calendar.days(start, end);
     }
     function formatDate(value) {
         if (!value)
@@ -2613,10 +3525,9 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             category: document.getElementById('category-filter').value
         };
     }
+    const calendar = window.rodaCalendar;
     function isAvailable(car, start, end) {
-        return !availability.some(function (booking) {
-            return booking.carId === car.id && !['Dibatalkan', 'Ditolak', 'Selesai'].includes(booking.status) && start < booking.end && end > booking.start;
-        });
+        return !calendar.overlaps(start, end, calendar.forCar(availability, car.id));
     }
     function getFilteredCars() {
         const search = currentSearch();
@@ -2646,7 +3557,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             '<div class="car-photo"><img src="' + car.image + '" alt="' + car.alt + '" loading="lazy"><span class="car-badge">' + car.badge + '</span></div>' +
             '<div class="car-body"><div class="car-title-line"><div><div class="car-title">' + car.name + '</div><div class="car-class">' + car.category + ' · ' + car.location + '</div></div><div class="car-price">' + formatMoney(car.price) + '<small>/ hari</small></div></div>' +
             '<div class="car-specs"><span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m3-10a3 3 0 0 0 0-6m3 16v-2a6 6 0 0 0-4-5.7"/></svg>' + car.seats + ' tempat duduk</span><span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15M3 20h16M8 7h6v5H8zM17 8h2l2 3v6h-4"/></svg>' + car.transmission + '</span><span class="spec">⛽ ' + car.fuel + '</span></div>' +
-            '<div class="car-footer"><div class="rating"><strong>★ ' + (car.rating ? car.rating.toFixed(1) : '—') + '</strong> (' + car.trips + ' sewaan)</div><button class="secondary-button" type="button" data-calendar="' + car.id + '">Calendar</button><button class="primary-button" type="button" data-book-car="' + car.id + '">Tempah</button></div></div></article>';
+            '<div class="car-footer"><div class="rating"><strong>★ ' + (car.rating ? car.rating.toFixed(1) : '—') + '</strong> (' + car.trips + ' sewaan)</div><button class="primary-button" type="button" data-book-car="' + car.id + '">Semak tarikh &amp; tempah</button></div></div></article>';
     }
     async function loadLocations() {
         if (fleetRequest)
@@ -2662,7 +3573,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
                 if (snapshot === fleetSnapshot)
                     return;
                 const available = data.vehicles.filter(car => !Number(car.archived) && car.status === 'Available');
-                cars.splice(0, cars.length, ...available.map(car => ({ ...car, price: Number(car.price), rating: 0, trips: Number(car.trips), alt: car.name, badge: car.category, image: car.image || 'vehicle-placeholder.svg', pickup: data.locations.find(location => location.car_id === car.id) })));
+                cars.splice(0, cars.length, ...available.map(car => ({ ...car, price: Number(car.price), rating: 0, trips: Number(car.trips), alt: car.name, badge: car.category, image: car.image || (Object.hasOwn(modelPhotos, car.name) ? modelPhotos[car.name] : 'vehicle-placeholder.svg'), pickup: data.locations.find(location => location.car_id === car.id) })));
                 availability = data.availability || [];
                 fleetSnapshot = snapshot;
                 for (const id of ['location-filter', 'booking-location']) {
@@ -2710,7 +3621,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             button.addEventListener('click', function () {
                 // Safari does not always focus buttons activated by a pointer.
                 button.focus({ preventScroll: true });
-                openBooking(button.dataset.bookCar);
+                chooseBooking(button.dataset.bookCar);
             });
         });
     }
@@ -2733,45 +3644,255 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             '<div class="price-line"><span>Kadar sewaan (' + (days > 0 ? days : 0) + ' hari × ' + formatMoney(selectedCar.price) + ')</span><strong>' + formatMoney(total) + '</strong></div>' +
                 '<div class="price-line total"><span>Jumlah sewaan</span><strong>' + formatMoney(total) + '</strong></div>';
     }
-    function openBooking(carId) {
+    function renderBookingDates({ start, end }, preview = false) {
+        for (const [endpoint, date] of [['pickup', start], ['return', end]]) {
+            const time = document.getElementById(`booking-${endpoint}-display`);
+            const weekday = document.getElementById(`booking-${endpoint}-weekday`);
+            if (date) time.dateTime = date;
+            else time.removeAttribute('datetime');
+            time.textContent = date ? calendar.format(date) : '';
+            time.hidden = !date;
+            document.getElementById(`booking-${endpoint}-empty`).hidden = Boolean(date);
+            weekday.textContent = date ? calendar.format(date, { weekday: 'long' }) : '';
+            weekday.hidden = !date;
+        }
+        const days = start && end ? dayCount(start, end) : 0;
+        const unit = document.documentElement.lang === 'en' ? (days === 1 ? 'day' : 'days') : 'hari';
+        const duration = document.getElementById('booking-dates-duration');
+        duration.hidden = days <= 0;
+        duration.textContent = days > 0 ? `${days} ${unit}` : '';
+        document.getElementById('booking-dates-preview').hidden = !preview;
+    }
+    function setBookingDates(range) {
+        document.getElementById('booking-start').value = range.start;
+        document.getElementById('booking-end').value = range.end;
+        renderBookingDates(range);
+        updatePriceBreakdown();
+        elements.bookingForm.dispatchEvent(new Event('roda:booking-quote-changed'));
+    }
+    function bookingDateConflict() {
+        return document.documentElement.lang === 'en'
+            ? 'These dates are no longer available. Choose a new range.'
+            : 'Tarikh ini tidak lagi tersedia. Pilih julat baharu.';
+    }
+    async function chooseBooking(carId, message = '') {
+        const car = cars.find(item => item.id === carId);
+        if (!car) return;
+        const intent = ++bookingIntentRevision;
+        const range = await calendar.choose(car, { message });
+        if (range)
+            await openBooking(car, range, intent);
+    }
+    async function openBooking(car, range, intent) {
+        if (intent !== bookingIntentRevision) return;
         if (!currentUser) {
-            const car = cars.find(function (item) { return item.id === carId; });
-            if (!car)
-                return;
-            window.rodaOpenAuth({ carName: car.name, afterSignIn: () => openBooking(carId) });
+            window.rodaOpenAuth({ carName: car.name, afterSignIn: () => openBooking(car, range, intent) });
             return;
         }
-        selectedCar = cars.find(function (car) { return car.id === carId; });
-        if (!selectedCar)
+        const revision = accountRevision;
+        try {
+            const inventory = await window.rodaApi('fleet');
+            if (revision !== accountRevision || intent !== bookingIntentRevision) return;
+            const latest = inventory.vehicles.find(item => item.id === car.id && item.status === 'Available' && !Number(item.archived));
+            if (!latest || !calendar.valid(range.start, range.end, calendar.forCar(inventory.availability || [], car.id))) {
+                await chooseBooking(car.id, bookingDateConflict());
+                return;
+            }
+            selectedCar = { ...car, price: Number(latest.price), location: latest.location };
+        } catch (error) {
+            if (revision === accountRevision && intent === bookingIntentRevision)
+                showToast('Ketersediaan tidak dapat dimuatkan. Sila cuba lagi.');
             return;
-        const search = currentSearch();
-        const today = localDateString(new Date());
-        const start = search.start >= today ? search.start : today;
-        const defaultEnd = localDateString(new Date(dateFromInput(start).getTime() + 86400000));
-        document.getElementById('modal-car-name').textContent = selectedCar.name;
-        document.getElementById('modal-car-detail').textContent = selectedCar.category + ' · ' + selectedCar.seats + ' tempat duduk · ' + formatMoney(selectedCar.price) + ' sehari';
-        document.getElementById('modal-car-image').src = selectedCar.image;
-        document.getElementById('modal-car-image').alt = selectedCar.alt;
-        document.getElementById('booking-start').min = today;
-        document.getElementById('booking-end').min = localDateString(new Date(dateFromInput(start).getTime() + 86400000));
-        document.getElementById('booking-start').value = start;
-        document.getElementById('booking-end').value = search.end > start ? search.end : defaultEnd;
-        document.getElementById('booking-location').value = search.location !== 'Semua lokasi' ? search.location : selectedCar.location;
+        }
+        renderCheckoutCar(selectedCar);
+        setCheckoutLocation(selectedCar.location);
         const customerName = document.getElementById('customer-name');
         const customerEmail = document.getElementById('customer-email');
         customerName.value ||= currentUser.name;
         customerEmail.value ||= currentUser.email;
-        updatePriceBreakdown();
+        setBookingDates(range);
         showBookingError('');
         elements.modal.classList.add('open');
-        window.rodaCheckoutLoad(); window.rodaWizard?.();
+        window.rodaCheckoutLoad();
+        window.rodaWizard?.();
         document.body.style.overflow = 'hidden';
-        document.getElementById('customer-name').focus();
+        elements.modal.querySelector('.modal').scrollTop = 0;
+        document.getElementById('modal-title').focus({ preventScroll: true });
     }
+    const carEditor = document.getElementById('booking-car-editor');
+    const carChange = document.getElementById('change-booking-car');
+    const carEditorClose = document.getElementById('close-booking-car-editor');
+    const carEditorApply = document.getElementById('apply-booking-car');
+    const carOptions = document.getElementById('booking-car-options');
+    const carEditorStatus = document.getElementById('booking-car-editor-status');
+    const carEstimate = document.getElementById('booking-car-estimate');
+    const checkoutText = (ms, en) => document.documentElement.lang === 'en' ? en : ms;
+    let carEdit = null;
+    function renderCheckoutCar(car, preview = false) {
+        document.getElementById('modal-car-name').textContent = car.name;
+        document.getElementById('modal-car-detail').textContent = `${car.category} · ${car.seats} tempat duduk · ${formatMoney(car.price)} sehari`;
+        const image = document.getElementById('modal-car-image');
+        image.src = car.image;
+        image.alt = car.name;
+        document.getElementById('booking-car-preview').hidden = !preview;
+    }
+    function setCheckoutLocation(location) {
+        const field = elements.bookingForm.elements.location;
+        if (!Array.from(field.options).some(option => option.value === location))
+            field.add(new Option(location, location));
+        field.value = location;
+    }
+    async function replacementCars({ start, end, currentId }) {
+        const fleet = await window.rodaApi('fleet');
+        return fleet.vehicles.filter(car => String(car.id) !== String(currentId) && car.status === 'Available' && !Number(car.archived)
+            && calendar.valid(start, end, calendar.forCar(fleet.availability || [], car.id)))
+            .map(car => ({ ...car, price: Number(car.price), image: car.image || (Object.hasOwn(modelPhotos, car.name) ? modelPhotos[car.name] : 'vehicle-placeholder.svg') }));
+    }
+    function previewReplacement(editor, candidate) {
+        editor.candidate = candidate;
+        carEditorApply.disabled = !candidate;
+        carEstimate.hidden = !candidate;
+        if (candidate) carEstimate.querySelector('strong').textContent = formatMoney(dayCount(editor.start, editor.end) * candidate.price);
+        renderCheckoutCar(candidate || selectedCar, Boolean(candidate));
+    }
+    function renderCarOptions(editor, available, candidate = null) {
+        editor.options = new Map(available.map(car => [String(car.id), car]));
+        const choices = available.map(car => {
+            const option = document.createElement('label');
+            option.className = 'booking-car-option';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'replacement-car';
+            radio.value = car.id;
+            radio.checked = car === candidate;
+            const image = document.createElement('img');
+            image.src = car.image;
+            image.alt = '';
+            const details = document.createElement('span');
+            const name = document.createElement('strong');
+            name.textContent = car.name;
+            const location = document.createElement('small');
+            location.textContent = car.location;
+            const rate = document.createElement('small');
+            rate.textContent = `${formatMoney(car.price)} ${checkoutText('sehari', 'per day')}`;
+            details.append(name, location, rate);
+            option.append(radio, image, details);
+            return option;
+        });
+        carOptions.replaceChildren(...choices);
+        carOptions.hidden = !choices.length;
+        previewReplacement(editor, candidate);
+    }
+    function closeCarEditor(restoreFocus = false) {
+        if (!carEdit) return false;
+        carEdit = null;
+        carEditor.hidden = true;
+        calendar.detachEditor(carEditor);
+        if (selectedCar) renderCheckoutCar(selectedCar);
+        if (restoreFocus) carChange.focus();
+        return true;
+    }
+    carChange.addEventListener('click', async () => {
+        if (closeCarEditor()) return;
+        if (!currentUser || !selectedCar || elements.bookingForm.querySelector('[type="submit"]').disabled) return;
+        calendar.dismissDocked();
+        const fields = elements.bookingForm.elements;
+        const editor = { start: fields.start.value, end: fields.end.value, currentId: selectedCar.id, candidate: null };
+        carEdit = editor;
+        renderCarOptions(editor, []);
+        carOptions.disabled = false;
+        carEditorStatus.textContent = checkoutText('Menyemak kereta tersedia…', 'Checking available cars…');
+        calendar.attachEditor(elements.modal.querySelector('.booking-modal-layout'), carEditor, carChange);
+        carEditor.hidden = false;
+        carEditorClose.focus({ preventScroll: true });
+        carEditor.scrollIntoView({ block: 'nearest' });
+        try {
+            const available = await replacementCars(editor);
+            if (carEdit !== editor) return;
+            renderCarOptions(editor, available);
+            carEditorStatus.textContent = available.length ? checkoutText('Tersedia untuk tarikh sewaan anda.', 'Available for your rental dates.')
+                : checkoutText('Tiada kereta lain tersedia untuk tarikh ini.', 'No other cars are available for these dates.');
+        } catch (error) {
+            if (carEdit === editor) carEditorStatus.textContent = checkoutText('Senarai kereta gagal dimuatkan. Buka semula untuk mencuba lagi.', 'Could not load cars. Reopen the editor to try again.');
+        }
+    });
+    carEditorClose.addEventListener('click', () => closeCarEditor(true));
+    carOptions.addEventListener('change', event => {
+        if (!carEdit) return;
+        previewReplacement(carEdit, carEdit.options.get(event.target.value));
+    });
+    carEditorApply.addEventListener('click', async () => {
+        const editor = carEdit;
+        if (!editor?.candidate || carEditorApply.disabled) return;
+        const { candidate } = editor;
+        carOptions.disabled = carEditorApply.disabled = true;
+        carEditorStatus.textContent = checkoutText('Menyemak pilihan anda…', 'Checking your selection…');
+        try {
+            const available = await replacementCars(editor);
+            if (carEdit !== editor) return;
+            const latest = available.find(car => String(car.id) === String(candidate.id));
+            if (!latest || latest.price !== candidate.price || latest.location !== candidate.location) {
+                renderCarOptions(editor, available, latest);
+                carEditorStatus.textContent = latest ? checkoutText('Butiran kereta telah berubah. Sila semak dan gunakan semula.', 'The car details changed. Review them and apply again.')
+                    : checkoutText('Kereta itu tidak lagi tersedia untuk tarikh ini.', 'That car is no longer available for these dates.');
+                return;
+            }
+            const fields = elements.bookingForm.elements;
+            if (fields.location.value === selectedCar.location) setCheckoutLocation(latest.location);
+            if (latest.price !== selectedCar.price) fields.reference.value = fields.receipt.value = '';
+            selectedCar = latest;
+            closeCarEditor(true);
+            updatePriceBreakdown();
+            elements.bookingForm.dispatchEvent(new Event('roda:booking-quote-changed'));
+            showBookingError('');
+        } catch (error) {
+            if (carEdit !== editor) return;
+            carEditorStatus.textContent = checkoutText('Semakan gagal. Cuba gunakan pilihan anda semula.', 'Could not verify this car. Try applying again.');
+            carEditorApply.disabled = false;
+        } finally {
+            if (carEdit === editor) carOptions.disabled = false;
+        }
+    });
+    async function changeBookingDates(message = '') {
+        if (!selectedCar || !currentUser || (!message && elements.bookingForm.querySelector('[type="submit"]').disabled)) return;
+        closeCarEditor();
+        const revision = checkoutRevision;
+        const start = document.getElementById('booking-start').value;
+        const end = document.getElementById('booking-end').value;
+        const dock = elements.modal.querySelector('.booking-modal-layout');
+        const changed = range => range.start !== start || range.end !== end;
+        const range = await calendar.choose(selectedCar, {
+            start, end, message, dock,
+            onDraftChange: draft => renderBookingDates(draft, changed(draft))
+        });
+        if (revision !== checkoutRevision) return;
+        if (range && changed(range)) {
+            if (calendar.days(start, end) !== calendar.days(range.start, range.end)) {
+                // Receipts and references apply to the previous total.
+                elements.bookingForm.elements.reference.value = '';
+                elements.bookingForm.elements.receipt.value = '';
+            }
+            setBookingDates(range);
+        } else {
+            renderBookingDates({ start, end });
+        }
+        if (!range) return;
+        showBookingError('');
+        if (message) {
+            window.rodaWizard?.();
+            document.getElementById('change-booking-dates').focus();
+        }
+    }
+    document.getElementById('change-booking-dates').addEventListener('click', event => {
+        event.currentTarget.focus({ preventScroll: true });
+        if (!calendar.dismissDocked()) changeBookingDates();
+    });
     function closeBooking(restoreFocus = true) {
         const wasOpen = elements.modal.classList.contains('open');
         const carId = selectedCar?.id;
         ++checkoutRevision;
+        closeCarEditor();
+        calendar.dismissDocked();
         window.rodaCheckoutClose?.();
         elements.modal.classList.remove('open');
         document.body.style.overflow = '';
@@ -2795,7 +3916,13 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
         elements.bookingList.innerHTML = bookings.slice().reverse().map(function (booking) {
             const carName = esc(booking.carName || cars.find(item => item.id === booking.carId)?.name || 'Kereta');
             const cancelled = booking.status === 'Dibatalkan';
-            return '<article class="booking-item" data-booking-id="' + booking.id + '"><div><div class="booking-car">' + carName + ' <span class="status' + (cancelled ? ' cancelled' : '') + '">' + booking.status + '</span></div><div class="booking-meta">Rujukan ' + booking.reference + '</div></div>' +
+            let cancellation = '';
+            if (booking.status === 'Menunggu pengesahan') {
+                cancellation = Number(booking.canCancel)
+                    ? '<button class="danger-button" type="button" data-cancel-booking="' + esc(booking.id) + '">Batalkan tempahan</button>'
+                    : '<small>Hubungi admin untuk pembatalan.</small>';
+            }
+            return '<article class="booking-item" data-booking-id="' + esc(booking.id) + '"><div><div class="booking-car">' + carName + ' <span class="status' + (cancelled ? ' cancelled' : '') + '">' + esc(booking.status) + '</span></div><div class="booking-meta">Rujukan ' + esc(booking.reference) + '</div></div>' +
                 '<div><div class="booking-label">Tarikh sewaan</div><div class="booking-value">' + formatDate(booking.start) + ' – ' + formatDate(booking.end) + '</div></div>' +
                 '<div><div class="booking-label">Lokasi ambil</div><div class="booking-value">' + esc(booking.location) + '</div></div>' +
                 '<div class="booking-actions"><strong>' + formatMoney(booking.total) + '</strong>' + cancellation + '</div></article>';
@@ -2887,16 +4014,13 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
         if (isBookings) { renderBookings(); window.rodaDetails?.(); } if(isProfile) window.rodaDetails?.();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function setDefaultDates() {
-        const today = new Date();
-        const tomorrow = new Date(today.getTime() + 86400000);
-        const dayAfter = new Date(today.getTime() + 2 * 86400000);
-        document.getElementById('start-date').min = localDateString(today);
-        document.getElementById('end-date').min = localDateString(tomorrow);
-        document.getElementById('start-date').value = localDateString(tomorrow);
-        document.getElementById('end-date').value = localDateString(dayAfter);
-        document.getElementById('today-label').textContent = new Intl.DateTimeFormat('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(today);
+    function setSearchDateLimits() {
+        const today = calendar.today();
+        document.getElementById('start-date').min = today;
+        document.getElementById('end-date').min = calendar.shift(today, 1);
+        document.getElementById('today-label').textContent = calendar.format(today, { dateStyle: 'full' });
     }
+
     document.querySelectorAll('[data-view-target]').forEach(function (button) {
         button.addEventListener('click', function () { setView(button.dataset.viewTarget); });
     });
@@ -3019,8 +4143,8 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
     document.getElementById('search-form').addEventListener('submit', function (event) {
         event.preventDefault();
         const search = currentSearch();
-        const today = localDateString(new Date());
-        if (!search.start || !search.end || search.start < today || dayCount(search.start, search.end) < 1) {
+        const today = calendar.today();
+        if ((search.start || search.end) && (!search.start || !search.end || search.start < today || dayCount(search.start, search.end) < 1)) {
             showToast('Pilih tarikh ambil dan pulang yang sah.');
             return;
         }
@@ -3042,25 +4166,18 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
         renderCars();
     });
     document.getElementById('start-date').addEventListener('change', function () {
-        const nextDay = this.value ? localDateString(new Date(dateFromInput(this.value).getTime() + 86400000)) : '';
-        document.getElementById('end-date').min = nextDay;
-        if (document.getElementById('end-date').value < nextDay)
-            document.getElementById('end-date').value = nextDay;
+        const end = document.getElementById('end-date');
+        end.min = calendar.shift(this.value || calendar.today(), 1);
+        if (end.value && end.value < end.min)
+            end.value = '';
     });
-    document.getElementById('booking-start').addEventListener('change', function () {
-        const nextDay = localDateString(new Date(dateFromInput(this.value).getTime() + 86400000));
-        document.getElementById('booking-end').min = nextDay;
-        if (document.getElementById('booking-end').value < nextDay)
-            document.getElementById('booking-end').value = nextDay;
-        updatePriceBreakdown();
-    });
-    document.getElementById('booking-end').addEventListener('change', updatePriceBreakdown);
     document.getElementById('close-modal').addEventListener('click', closeBooking);
     elements.modal.addEventListener('click', function (event) { if (event.target === elements.modal)
         closeBooking(); });
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !elements.qrDialog.open && elements.modal.classList.contains('open'))
-            closeBooking();
+        if (event.key !== 'Escape' || event.defaultPrevented || elements.qrDialog.open || !elements.modal.classList.contains('open')) return;
+        if (closeCarEditor(true) || calendar.dismissDocked()) event.preventDefault();
+        else if (!document.getElementById('booking-calendar').open) closeBooking();
     });
     elements.bookingForm.addEventListener('submit', async function (event) {
         event.preventDefault();
@@ -3084,17 +4201,13 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
             showBookingError('Tarikh pulang mestilah selepas tarikh ambil.');
             return;
         }
-        if (start < localDateString(new Date())) {
+        if (start < calendar.today()) {
             showBookingError('Tarikh ambil tidak boleh pada masa lalu.');
             return;
         }
-        if (!isAvailable(car, start, end)) {
-            closeBooking();
-            showToast('Kereta ini baru sahaja ditempah untuk tarikh tersebut.');
-            renderCars();
-            return;
-        }
         let reference;
+        closeCarEditor();
+        calendar.dismissDocked();
         submit.disabled = true;
         try {
             const payment = await window.rodaCheckoutPayload(values);
@@ -3112,11 +4225,18 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
                 total: selectedCar.price * days, ...payment, pickupTime:values.get("pickupTime"),returnTime:values.get("returnTime"),handover:values.get("handover"),deliveryAddress:values.get("deliveryAddress"),paymentPlan:values.get("paymentPlan")
             });
             reference = result.reference;
-            bookings = await loadBookings(); loadLocations();
+            const latestBookings = await loadBookings();
+            if (account !== accountRevision) return;
+            bookings = latestBookings;
+            loadLocations();
         }
         catch (error) {
-            if (account === accountRevision && checkout === checkoutRevision)
-                showBookingError(error.message || 'Tempahan tidak dapat disimpan dalam database.');
+            if (account === accountRevision && checkout === checkoutRevision) {
+                const message = error.status === 409 ? bookingDateConflict() : error.message;
+                showBookingError(message || 'Tempahan tidak dapat disimpan dalam database.');
+                if (error.status === 409)
+                    changeBookingDates(message);
+            }
             return;
         }
         finally {
@@ -3135,8 +4255,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
         setView('bookings-view');
         showToast('Permintaan dihantar. Rujukan: ' + reference);
     });
-    document.getElementById('booking-start').min = localDateString(new Date());
-    setDefaultDates();
+    setSearchDateLimits();
     selectCategory(categoryFilter.value);
     renderCars();
 })();
@@ -3146,7 +4265,10 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 (() => {
     const dict = { "Urus pembayaran dan pengesahan lesen anda.": "Manage your payments and licence verification.", "Selamat datang": "Welcome", "Perjalanan anda, cara anda": "Your journey, your way", "Sewa kereta. Jalan ikut cara anda.": "Rent a car. Travel your way.", "Log masuk untuk mengurus tempahan, atau cipta akaun untuk bermula.": "Sign in to manage bookings or create an account to get started.", "Pilihan kereta pelbagai": "Wide selection of cars", "Tempahan lebih mudah": "Easy booking", "Log masuk ke akaun Roda anda.": "Sign in to your Roda account.", "Daftar masuk": "Sign in", "Akaun baharu": "New account", "Alamat e-mel": "Email address", "Kata laluan": "Password", "Masukkan kata laluan": "Enter password", "Log masuk": "Sign in", "Nama penuh": "Full name", "Nama anda": "Your name", "Sekurang-kurangnya 8 aksara": "At least 8 characters", "Sahkan kata laluan": "Confirm password", "Masukkan semula kata laluan": "Re-enter password", "Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.": "I agree to use this account to manage rental bookings.", "Cipta akaun": "Create account", "Sewaan kereta anda": "Your car rental", "Cari kereta": "Find cars", "Tempahan saya": "My bookings", "Perlukan bantuan?": "Need help?", "Pasukan kami sedia membantu setiap hari, 8 pagi hingga 10 malam.": "Our team is available daily, 8 AM to 10 PM.", "Hubungi 03-9212 3555": "Call 03-9212 3555", "Laman utama": "Home", "Kembali": "Back", "Padam": "Delete", "Akaun sewaan anda": "Your rental account", "Log keluar": "Sign out", "Perjalanan bermula di sini.": "Your journey starts here.", "Pilih kereta yang sesuai, tetapkan tarikh, dan tempah dalam beberapa langkah.": "Choose a car, select your dates and book in a few steps.", "Lokasi ambil": "Pickup location", "Semua lokasi": "All locations", "Tarikh ambil": "Pickup date", "Tarikh pulang": "Return date", "Jenis kereta": "Car type", "Semua jenis": "All types", "Kompak": "Compact", "Kereta tersedia": "Available cars", "Tempahan dalam talian": "Online booking", "Dilindungi": "Protected", "Perlindungan asas termasuk": "Basic protection included", "Kereta untuk anda": "Cars for you", "Memuatkan senarai kereta": "Loading cars", "Semua": "All", "Disyorkan": "Recommended", "Harga terendah": "Lowest price", "Harga tertinggi": "Highest price", "Penilaian tertinggi": "Highest rating", "Semak tempahan akan datang atau urus tempahan anda.": "View upcoming bookings or manage your reservations.", "Jumlah rekod tempahan": "Total booking records on this device", "Profil pengguna": "User profile", "Maklumat akaun sewaan anda.": "Your rental account information on this device.", "Pengguna": "User", "Tekan ikon untuk tukar gambar": "Tap the icon to change your photo", "Gmail / alamat e-mel": "Gmail / email address", "Belum ditetapkan": "Not set", "Tukar kata laluan": "Change password", "Kata laluan semasa": "Current password", "Kata laluan baharu": "New password", "Sahkan kata laluan baharu": "Confirm new password", "Simpan kata laluan baharu": "Save new password", "Tempah kereta": "Book a car", "Lengkapkan butiran untuk menghantar permintaan tempahan.": "Complete the details to submit your booking request.", "Nama seperti kad pengenalan": "Name as shown on ID", "Nombor telefon": "Phone number", "Contoh: 0123456789": "Example: 0123456789", "Hantar permintaan tempahan": "Submit booking request", "Pembayaran dan lesen tertakluk kepada pengesahan admin.": "No payment is processed here. Confirmation and payment are arranged with the rental provider.", "Tempah": "Book", "Tiada kereta ditemui": "No cars found", "Cuba ubah lokasi, kategori atau tarikh pilihan anda.": "Try changing your location, category or dates.", "Deposit anggaran (20%)": "Estimated deposit (20%)", "Jumlah sewaan": "Rental total", "Belum ada tempahan": "No bookings yet", "Tempahan yang anda buat akan dipaparkan di sini.": "Your bookings will appear here.", "Tarikh sewaan": "Rental dates", "Batalkan tempahan": "Cancel Booking", "Batalkan": "Cancel", "Dibatalkan": "Cancelled", "Disahkan": "Confirmed", "Automatik": "Automatic", "Manual": "Manual", "Petrol": "Petrol", "Akaun dan tempahan disimpan dalam database melalui pelayan PHP. Gunakan sambungan XAMPP untuk menjalankan sistem ini.": "Accounts and bookings are stored through the PHP server. Use XAMPP to run this system.", "Ini ialah prototaip tempatan. Dalam sistem produksi, kata laluan tidak sepatutnya dipaparkan atau disimpan sebagai teks biasa.": "This is a local prototype. In production, passwords must not be displayed or stored as plain text." };
     Object.assign(dict, {"Pindahan bank":"Bank transfer","Papar kod QR":"Show QR code","Imbas kod QR":"Scan QR code","Tutup":"Close","Pengesahan lesen": "Licence verification", "Nombor lesen": "Licence number", "Tarikh tamat lesen": "Licence expiry date", "Pembayaran": "Payment", "Kaedah pembayaran": "Payment method", "Tunai": "Cash", "Rujukan bank": "Bank reference", "Resit pembayaran": "Payment receipt", "Hantar tempahan dan pembayaran": "Submit booking & payment", "Pembayaran dan lesen tertakluk kepada pengesahan admin.": "Payment and licence are subject to admin verification.", "Bayar jumlah penuh semasa pengambilan kereta. Admin akan mengesahkan pembayaran.": "Pay the full amount at pickup. Admin will verify payment.", "Imbas QR, bayar jumlah penuh dan muat naik resit.": "Scan the QR, pay the full amount and upload your receipt.", "QR belum tersedia. Pilih tunai.": "QR is unavailable. Choose cash.", "Menunggu pengesahan": "Pending verification", "Diluluskan": "Approved", "Ditolak": "Rejected", "Sedang disewa": "Ongoing", "Selesai": "Completed", "Kata laluan disimpan dalam database": "Password stored in database", "Tukar gambar profil": "Change profile picture", "Tutup borang tempahan": "Close booking form", "Tarikh pulang mestilah selepas tarikh ambil.": "Return date must be after pickup date.", "Tarikh ambil tidak boleh pada masa lalu.": "Pickup date cannot be in the past.", "Tempahan telah dibatalkan.": "Booking cancelled.", "Pilih tarikh ambil dan pulang yang sah.": "Select valid pickup and return dates.", "Kereta": "Car", "SUV": "SUV", "Available": "Available", "Back to Admin": "Back to Admin", "Kadar sewaan": "Rental rate"});
+    dict['Semak tarikh & tempah'] = 'Check dates & book';
+    dict['Ketersediaan tidak dapat dimuatkan. Sila cuba lagi.'] = 'Availability could not be loaded. Please try again.';
     dict['Log keluar tidak berjaya. Sila cuba lagi.'] = 'Could not sign out. Please try again.';
+    dict['Hubungi admin untuk pembatalan.'] = 'Contact staff to cancel.';
     const guestText = [...document.querySelectorAll('[data-guest-en]')].map(el => [el, el.textContent]);
     const guestLabels = [...document.querySelectorAll('[data-guest-en-label]')].map(el => [el, el.getAttribute('aria-label')]);
     const settings = document.getElementById('roda-settings');
@@ -3229,5 +4351,74 @@ else {
     draw();
     d.showModal();
 }); })();
-</script><script src="payment-ui.js?v=3"></script><script src="experience.js?v=43"></script><script src="journey.js?v=42"></script></body>
+</script><script src="payment-ui.js?v=3"></script><script src="experience.js?v=43"></script><script src="journey.js?v=45"></script>
+<script>
+(() => {
+    const browse = document.querySelector('.guest-hero-cta');
+    const fleet = document.getElementById('fleet-results');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Tab'];
+    let activeScroll;
+
+    browse.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+        activeScroll?.abort();
+        if (reducedMotion.matches)
+            return;
+
+        const start = window.scrollY;
+        const offset = parseFloat(getComputedStyle(fleet).scrollMarginTop) || 0;
+        const maxScroll = document.scrollingElement.scrollHeight - document.documentElement.clientHeight;
+        const end = Math.max(0, Math.min(maxScroll, start + fleet.getBoundingClientRect().top - offset));
+        const distance = end - start;
+        if (Math.abs(distance) < 2)
+            return;
+
+        event.preventDefault();
+        if (location.hash !== browse.hash)
+            history.pushState(null, '', browse.hash);
+
+        const animation = new AbortController();
+        const { signal } = animation;
+        activeScroll = animation;
+        const duration = Math.min(980, Math.max(680, 450 + Math.abs(distance) * 0.48));
+        const started = performance.now();
+        let frame;
+        const cancel = () => animation.abort();
+        const finish = () => {
+            window.scrollTo({ top: end, behavior: 'instant' });
+            fleet.focus({ preventScroll: true });
+            cancel();
+        };
+        signal.addEventListener('abort', () => {
+            cancelAnimationFrame(frame);
+            activeScroll = null;
+        }, { once: true });
+        for (const type of ['wheel', 'pointerdown', 'popstate', 'hashchange'])
+            window.addEventListener(type, cancel, { passive: true, signal });
+        window.addEventListener('keydown', key => {
+            if (scrollKeys.includes(key.key))
+                cancel();
+        }, { signal });
+        reducedMotion.addEventListener('change', change => {
+            if (change.matches)
+                finish();
+        }, { signal });
+
+        function step(now) {
+            const progress = Math.max(0, Math.min(1, (now - started) / duration));
+            if (progress === 1) {
+                finish();
+                return;
+            }
+            const eased = progress ** 3 * (10 + progress * (6 * progress - 15));
+            window.scrollTo({ top: start + distance * eased, behavior: 'instant' });
+            frame = requestAnimationFrame(step);
+        }
+        frame = requestAnimationFrame(step);
+    });
+})();
+</script>
+</body>
 </html>
