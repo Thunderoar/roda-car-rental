@@ -49,7 +49,29 @@ The release is built from an explicit list of public files. `SistemSewaanKereta.
 
 ## Database updates
 
+The staff workspace starts at `/staff/login.php`. The release includes `admin/.htaccess` to block access to any files from older releases under `/admin/`. Preserve this file when publishing over an existing installation. Existing owner grants and active employee accounts carry over from the database.
+
 Use phpMyAdmin for a release that adds or changes tables. Export the current database privately, apply the tested additive migration to the existing Roda database, and then publish the app. The rental journey migration in `migrations/004-rental-journey.sql` is already applied to the live Roda database. Code rollback restores files only. [InfinityFree database access](https://forum.infinityfree.com/t/connecting-to-mysql-from-an-external-application/49339)
+
+Apply `migrations/007-fleet-maintenance.sql` before publishing the updated fleet maintenance form. Existing service notes stay in the history. Fresh installs get the updated fields from `database.sql`.
+
+### Driving licence verification
+
+Before installing the verification release on an existing database, apply `migrations/005-licence-verification.sql` and then `migrations/006-licence-evidence.sql`. Fresh installs get the same tables from `database.sql`.
+
+Set the rules for probationary and foreign licences in the owner dashboard after checking the rental insurer's terms. With the default manual-review rules, staff record their decision for each exception. The customer sees the review status and any requested correction. Verify the driver's licence and identity at pickup or delivery before recording key handover.
+
+Remote evidence is disabled by default. Enabling it lets staff ask for a photo for a specific pending revision. The PHP GD extension must support the accepted image formats. Photos are removed on review and become inaccessible after seven days. Evidence actions remove expired images. For physical removal on schedule even when staff are idle, arrange a database maintenance job to run `DELETE FROM licence_evidence WHERE expires_at <= UTC_TIMESTAMP()`.
+
+## Database errors
+
+Roda returns an error reference in the response when it catches a database or application failure. Temporary database failures return HTTP 503. Booking, payment, and licence writes have a four-second per-connection lock-wait limit and keep their transaction checks. Check the booking or payment record before repeating a write if the connection dropped.
+
+The application records the reference, action, error category, SQLSTATE and numeric driver code in a bounded log. It excludes submitted fields and raw SQL error messages. Hosted sites write this log to `roda-runtime/application-errors.log` beside the public webroot when PHP can write there. An existing absolute directory outside the public webroot can be configured with `RODA_DB_LOG_DIR`. Otherwise the application uses the PHP error log, where available.
+
+## Google Maps camera
+
+The default release uses Google satellite embeds with a transition between pickup points. To enable a single Google map that pans between points, set `RODA_GOOGLE_MAPS_BROWSER_KEY` in the release environment. Use a browser key restricted to the Roda website and the Maps JavaScript API. The key is visible in the generated homepage. Google requires a production key from a billing-enabled project. [Google Maps setup](https://developers.google.com/maps/documentation/javascript/get-api-key) · [Key restrictions](https://developers.google.com/maps/api-security-best-practices)
 
 ## Why this workflow
 

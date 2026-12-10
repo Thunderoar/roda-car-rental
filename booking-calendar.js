@@ -12,12 +12,27 @@
         const parts = Object.fromEntries(malaysia.formatToParts(new Date()).map(part => [part.type, part.value]));
         return `${parts.year}-${parts.month}-${parts.day}`;
     };
-    const overlaps = (start, end, bookings) => bookings.some(booking => start < booking.end && end > booking.start);
+    const billingDays = (start, end) => {
+        const length = days(start, end);
+        return length === 0 ? 1 : length;
+    };
+    // Same-day rentals occupy their pickup date. Other rentals keep an exclusive return date.
+    const overlaps = (start, end, bookings) => bookings.some(booking =>
+        (start < booking.end || (booking.start === booking.end && start === booking.end))
+        && (end > booking.start || (start === end && end === booking.start)));
     const unavailableStatuses = ['Dibatalkan', 'Ditolak', 'Selesai'];
     const forCar = (availability, id) => availability.filter(booking => String(booking.carId) === String(id) && !unavailableStatuses.includes(booking.status));
-    const valid = (start, end, bookings) => start >= today() && days(start, end) >= 1 && days(start, end) <= 255 && !overlaps(start, end, bookings);
+    const valid = (start, end, bookings) => {
+        const length = billingDays(start, end);
+        return start >= today() && length >= 1 && length <= 255 && !overlaps(start, end, bookings);
+    };
     const english = () => document.documentElement.lang === 'en';
     const t = (ms, en) => english() ? en : ms;
+    function shortDuration(start, end) {
+        if (start === end) return t('Hari sama', 'Same day');
+        const length = billingDays(start, end);
+        return `${length} ${t('hari', length === 1 ? 'day' : 'days')}`;
+    }
     function format(day, options = { dateStyle:'medium' }) {
         return new Intl.DateTimeFormat(t('ms-MY','en-MY'), { ...options, timeZone:'UTC' }).format(asDate(day));
     }
@@ -69,6 +84,7 @@
                             <time></time><span class="calendar-trip-weekday"></span>
                         </button>
                         <span class="calendar-trip-arrow" aria-hidden="true">→</span>
+                        <span class="calendar-range-duration" hidden></span>
                         <button class="calendar-trip-date" type="button" data-trip-date="end" aria-pressed="false" disabled>
                             <span class="calendar-trip-date-label"><span class="calendar-trip-date-name"></span><span class="calendar-trip-edit-icon" aria-hidden="true">✎</span></span>
                             <time></time><span class="calendar-trip-weekday"></span>
@@ -86,6 +102,7 @@
                         <div>
                             <dt class="calendar-trip-estimate-label"></dt>
                             <dd class="calendar-trip-price"></dd>
+                            <dd class="calendar-available-names" hidden></dd>
                         </div>
                     </dl>
                 </div>
@@ -201,22 +218,29 @@
         resolve(selection);
     }
     function hasValidRange(flow) {
-        return Boolean(flow.vehicle && valid(flow.start, flow.end, flow.bookings));
+        return Boolean((flow.planner || flow.vehicle) && valid(flow.start, flow.end, flow.bookings));
     }
     function dateTarget(day, flow, complete) {
+        if (flow.planner && flow.editing === 'start') return 'start';
         if (complete) return flow.editing;
-        return !flow.end && flow.start && day > flow.start ? 'end' : 'start';
+        return !flow.end && flow.start && day >= flow.start ? 'end' : 'start';
     }
     function canSelect(day, flow, complete = false) {
-        if (!flow.vehicle || day < today()) return false;
+        if (!(flow.planner || flow.vehicle) || day < today() || day > '9999-12-31') return false;
         if (dateTarget(day, flow, complete) === 'end') return valid(flow.start, day, flow.bookings);
-        if (complete) return valid(day, flow.end, flow.bookings);
+        if (flow.planner) return true;
         return !overlaps(day, shift(day, 1), flow.bookings);
     }
     function renderSummary(flow, available) {
         summary.hidden = !flow.start || !flow.end;
         estimate.hidden = !available;
         tripControls.hidden = !available;
+        const showDuration = Boolean(flow.planner && available);
+        const duration = get('.calendar-range-duration');
+        duration.hidden = !showDuration;
+        get('.calendar-trip-arrow').hidden = showDuration;
+        const durationText = showDuration ? shortDuration(flow.start, flow.end) : '';
+        if (duration.textContent !== durationText) duration.textContent = durationText;
         if (summary.hidden) return;
 
         for (const control of tripDates) {
@@ -239,10 +263,24 @@
 
         tripEditHint.textContent = flow.editing === 'start' ? t('Pilih tarikh ambil baharu.', 'Choose a new pickup date.')
             : t('Pilih tarikh pulang baharu.', 'Choose a new return date.');
-        const length = days(flow.start, flow.end);
-        const currency = new Intl.NumberFormat(t('ms-MY', 'en-MY'), { style: 'currency', currency: 'MYR' });
-        get('.calendar-trip-price').textContent = currency.format(length * flow.vehicle.price);
-        get('.calendar-trip-length').textContent = `${length} ${t('hari', length === 1 ? 'day' : 'days')}`;
+        const length = billingDays(flow.start, flow.end);
+        const price = get('.calendar-trip-price');
+        const names = get('.calendar-available-names');
+        if (flow.planner) {
+            const availability = flow.planner.availability(flow.start, flow.end);
+            const count = availability?.count ?? null;
+            price.textContent = count === null ? t('Belum disahkan', 'Unconfirmed')
+                : t(`${count} kereta`, `${count} ${count === 1 ? 'car' : 'cars'}`);
+            const models = availability?.names || '';
+            if (names.textContent !== models) names.textContent = models;
+            names.hidden = !models;
+        } else {
+            names.hidden = true;
+            const currency = new Intl.NumberFormat(t('ms-MY', 'en-MY'), { style: 'currency', currency: 'MYR' });
+            price.textContent = currency.format(length * flow.vehicle.price);
+            get('.calendar-trip-length').textContent = flow.start === flow.end ? t('Sewaan hari yang sama', 'Same-day rental')
+                : `${length} ${t('hari', length === 1 ? 'day' : 'days')}`;
+        }
     }
     function renderMonth({ month, ready, preferredDay, focusDay }, describe) {
         const first = toISO(month);
@@ -301,31 +339,36 @@
     }
     function render(focusDay) {
         const flow = active;
+        const ready = Boolean(flow.planner || flow.vehicle);
         const ok = hasValidRange(flow);
         retry.hidden = !flow.failed;
-        next.hidden = !ok;
-        next.disabled = !ok;
-        const invalidRange = flow.vehicle && flow.start && flow.end && !ok;
-        const choosingReturn = Boolean(flow.vehicle && flow.start && !flow.end);
-        const showDatePrompt = flow.vehicle && !flow.failed && !flow.message && !invalidRange;
+        next.hidden = !flow.planner && !ok;
+        next.disabled = !flow.planner && !ok;
+        const invalidRange = ready && flow.start && flow.end && !ok;
+        const choosingReturn = Boolean(ready && flow.start && !flow.end && (!flow.planner || flow.editing !== 'start'));
+        const showDatePrompt = ready && !flow.failed && !flow.message && !invalidRange;
         hint.hidden = Boolean(ok);
         hint.dataset.step = showDatePrompt ? (choosingReturn ? 'return' : 'pickup') : 'notice';
         instruction.textContent = flow.failed ? (flow.message || t('Ketersediaan tidak dapat dimuatkan.','Availability could not be loaded.'))
-            : !flow.vehicle ? t('Memuatkan ketersediaan…','Loading availability…')
+            : !ready ? t('Memuatkan ketersediaan…','Loading availability…')
             : flow.message || (invalidRange ? t('Tarikh ini bertindih dengan tempahan lain. Pilih tarikh baharu.','These dates are no longer available. Choose a new range.')
-                : choosingReturn ? t('Pilih tarikh pulang.','Choose your return date.') : t('Pilih tarikh ambil.', 'Choose your pickup date.'));
+                : choosingReturn ? t('Pilih tarikh pulang. Pilih tarikh yang sama untuk pulang pada hari ambil.', 'Choose your return date. Select the pickup date again for a same-day return.') : t('Pilih tarikh ambil.', 'Choose your pickup date.'));
         pickup.hidden = !choosingReturn;
         pickup.textContent = choosingReturn ? `${t('Tarikh ambil','Pickup')} · ${format(flow.start)}` : '';
         renderSummary(flow, ok);
         const preferredDay = focusDay || (ok ? flow[flow.editing] : flow.start);
-        renderMonth({ month: flow.month, ready: Boolean(flow.vehicle), preferredDay, focusDay }, day => {
+        renderMonth({ month: flow.month, ready, preferredDay, focusDay }, day => {
             const pickable = canSelect(day, flow, ok);
             const selected = day === flow.start || day === flow.end;
-            const occupied = overlaps(day, shift(day, 1), flow.bookings);
-            const description = selected ? (day === flow.start ? t('Tarikh ambil', 'Pickup date') : t('Tarikh pulang', 'Return date'))
-                : pickable ? (occupied ? t('Tersedia untuk pulang', 'Available for return') : t('Tersedia', 'Available'))
+            const occupied = !flow.planner && overlaps(day, shift(day, 1), flow.bookings);
+            const inRange = flow.end && day > flow.start && day < flow.end;
+            const description = selected ? (day === flow.start && day === flow.end ? t('Tarikh ambil dan pulang', 'Pickup and return date')
+                : day === flow.start ? t('Tarikh ambil', 'Pickup date') : t('Tarikh pulang', 'Return date'))
+                : flow.planner && inRange ? t('Dalam tempoh sewaan', 'Within your rental period')
+                : pickable ? (flow.planner ? t('Boleh dipilih', 'Selectable')
+                    : occupied ? t('Tersedia untuk pulang', 'Available for return') : t('Tersedia', 'Available'))
                 : t('Tidak tersedia', 'Unavailable');
-            return { pickable, selected, description, inRange: flow.end && day > flow.start && day < flow.end };
+            return { pickable, selected, description, inRange };
         });
     }
     async function load(flow) {
@@ -366,10 +409,11 @@
             return;
         }
         const endpoint = dateTarget(day, active, complete);
-        if (active[endpoint] === day && !active.message && (complete || !active.end)) return;
+        if (active[endpoint] === day && !active.message && (complete || !active.end)
+            && !(active.planner && endpoint === 'start' && !active.end)) return;
         active[endpoint] = day;
-        if (!complete) {
-            if (endpoint === 'start') active.end = '';
+        if (endpoint === 'start' && (!complete || !hasValidRange(active))) active.end = '';
+        if (!complete || !active.end || (endpoint === 'start' && !active.planner)) {
             active.editing = 'end';
         }
         active.message = '';
@@ -530,27 +574,34 @@
         if (active?.dock && event.key === 'Escape') cancel(event);
     });
 
-    function choose(car, { start = '', end = '', message = '', dock = null, onDraftChange } = {}) {
+    function choose(car, { start = '', end = '', message = '', dock = null, onDraftChange, planner = null, editing = 'end' } = {}) {
         if (active) return Promise.resolve(null);
         return new Promise(resolve => {
-            const selectedDay = end || start;
+            const selectedDay = (planner && editing === 'start' ? start : end) || start;
             const day = selectedDay >= today() ? selectedDay : today();
             const trigger = document.activeElement;
-            active = { car, start, end, message, dock, trigger, onDraftChange, editing: 'end', month: monthOf(day), resolve, bookings: [] };
+            active = { car, start, end, message, dock, trigger, onDraftChange, planner, editing, month: monthOf(day), resolve, bookings: [] };
             get('#booking-calendar-title').textContent = dock ? t('Ubah tarikh sewaan', 'Change rental dates') : t('Pilih tarikh sewaan', 'Choose rental dates');
-            get('.calendar-car').textContent = car.name;
+            get('.calendar-car').textContent = planner
+                ? t('Senarai kereta dikemas kini apabila tarikh berubah.', 'The car list updates as you change dates.') : car.name;
             get('[data-trip-date="start"] .calendar-trip-date-name').textContent = t('Tarikh ambil', 'Pickup date');
             get('[data-trip-date="end"] .calendar-trip-date-name').textContent = t('Tarikh pulang', 'Return date');
             tripReset.textContent = t('Mula semula', 'Start over');
-            get('.calendar-trip-estimate-label').textContent = t('Anggaran sewaan', 'Estimated total');
-            get('.calendar-trip-length-label').textContent = t('Tempoh sewaan', 'Rental duration');
+            get('.calendar-trip-estimate-label').textContent = planner
+                ? t('Kereta tersedia', 'Cars available') : t('Anggaran sewaan', 'Estimated total');
+            const lengthLabel = get('.calendar-trip-length-label');
+            lengthLabel.parentElement.hidden = Boolean(planner);
+            lengthLabel.textContent = planner ? '' : t('Tempoh sewaan', 'Rental duration');
+            if (planner) get('.calendar-trip-length').textContent = '';
             closeButton.setAttribute('aria-label',t('Tutup kalendar','Close calendar'));
             labelNavigation();
             retry.textContent = t('Cuba lagi','Try again');
-            next.textContent = dock ? t('Gunakan tarikh', 'Apply dates') : t('Teruskan ke tempahan', 'Continue to booking');
+            next.textContent = planner ? t('Selesai', 'Done')
+                : dock ? t('Gunakan tarikh', 'Apply dates') : t('Teruskan ke tempahan', 'Continue to booking');
             dates.scrollTop = 0;
             if (dock) attachEditor(dock, dialog, dock.querySelector('#change-booking-dates'));
-            load(active);
+            if (planner) render();
+            else load(active);
             if (dock) {
                 dialog.show();
                 closeButton.focus({ preventScroll: true });
@@ -565,5 +616,8 @@
         finish(null, false);
         return true;
     }
-    window.rodaCalendar = { choose, attachEditor, detachEditor, dismissDocked, days, forCar, format, overlaps, shift, today, valid };
+    function refreshPlanner() {
+        if (active?.planner && hasValidRange(active)) renderSummary(active, true);
+    }
+    window.rodaCalendar = { choose, refreshPlanner, attachEditor, detachEditor, dismissDocked, days, billingDays, shortDuration, forCar, format, overlaps, shift, today, valid };
 })();

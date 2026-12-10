@@ -5,13 +5,57 @@ ini_set("display_errors", "0");
 session_start();
 date_default_timezone_set('Asia/Kuala_Lumpur');
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+const PICKUP_CAMPUS = [
+    'name' => 'UniSZA Besut Campus',
+    'address' => 'Universiti Sultan Zainal Abidin, Besut Campus, 22200 Besut, Terengganu, Malaysia',
+    'coordinates' => '5.7536964,102.6265097',
+    'overviewCenter' => [5.7594, 102.6329],
+    'points' => [
+        'main-entrance' => [
+            'name' => 'Main Entrance', 'nameMs' => 'Pintu Utama',
+            'landmark' => 'Campus entrance', 'landmarkMs' => 'Pintu masuk kampus',
+            'query' => 'Pintu Utama UniSZA Kampus Besut, Terengganu, Malaysia',
+            'center' => [5.7536, 102.6263],
+        ],
+        'mens-hostel' => [
+            'name' => "Men’s Hostel", 'nameMs' => 'Asrama Lelaki',
+            'landmark' => 'Taman Ilmu bus waiting area', 'landmarkMs' => 'Tempat menunggu bas Taman Ilmu',
+            'query' => 'Kolej Kediaman Taman Ilmu, UniSZA Kampus Besut, Terengganu, Malaysia',
+            'center' => [5.7558, 102.6395],
+        ],
+        'womens-hostel' => [
+            'name' => "Women’s Hostel", 'nameMs' => 'Asrama Perempuan',
+            'landmark' => 'Near Surau Ar-Raudhah', 'landmarkMs' => 'Berhampiran Surau Ar-Raudhah',
+            'query' => 'Surau Ar-Raudhah, UniSZA Kampus Besut, Terengganu, Malaysia',
+            'center' => [5.7652, 102.6272],
+        ],
+        'library' => [
+            'name' => 'Al-Wathiqu Billah Library', 'nameMs' => 'Perpustakaan Al-Wathiqu Billah',
+            'landmark' => 'Besut campus library', 'landmarkMs' => 'Perpustakaan Kampus Besut',
+            'query' => 'Perpustakaan Al-Wathiqu Billah Besut, UniSZA Kampus Besut, Terengganu, Malaysia',
+            'center' => [5.7573, 102.6317],
+        ],
+    ],
+];
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db-runtime.php';
+require_once __DIR__ . '/licence-verification.php';
 function respond(array $data, int $status = 200): never
 {
     http_response_code($status);
     if (ob_get_level()) ob_clean();
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     exit;
+}
+function bookingPickupLocation(array $data, string $handover): string
+{
+    $pointId = $data['pickupPoint'] ?? '';
+    if (!is_string($pointId) || ($pointId !== '' && !isset(PICKUP_CAMPUS['points'][$pointId]))) {
+        respond(['error' => 'Pilih lokasi ambil yang sah di Kampus Besut UniSZA.'], 422);
+    }
+    $point = PICKUP_CAMPUS['points'][$pointId] ?? null;
+    return $handover === 'Pickup' && $point ? PICKUP_CAMPUS['name'] . ' · ' . $point['name'] : PICKUP_CAMPUS['name'];
 }
 function input(): array
 {
@@ -47,7 +91,15 @@ function uuid(): string
 }
 try {
     $action = $_GET['action'] ?? '';
-    if ($action === 'logout' || $action === 'admin-logout') {
+    if (!is_string($action) || str_starts_with($action, 'admin-')) respond(['error' => 'Tindakan API tidak dikenali.'], 404);
+    guardLicenceRequest($action);
+    $currentUser = user();
+    $expectedAccount = $_SERVER['HTTP_X_RODA_ACCOUNT'] ?? null;
+    if ($expectedAccount !== null && $expectedAccount !== (string) ($currentUser['id'] ?? '')) {
+        respond(['error' => 'Akaun aktif sudah berubah. Semak halaman sebelum mencuba lagi.', 'code' => 'session.account_changed'],
+            $currentUser ? 409 : 401);
+    }
+    if ($action === 'logout' || $action === 'staff-logout') {
         $_SESSION = [];
         if (session_status() !== PHP_SESSION_ACTIVE || !session_destroy()) {
             respond(['error' => 'Log keluar tidak berjaya. Sila cuba lagi.'], 500);
@@ -60,17 +112,32 @@ try {
         }
         respond(['ok' => true]);
     }
-    $data = input();
-    if ($action === 'admin-fleet-save' && empty($data) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0)>0) respond(['error'=>'Empty request. Check PHP post_max_size.'],422);
-    $pdo = db();
-    if ($action === 'fleet' || $action === 'vehicle-locations') {
-        $locations = $pdo->query("SELECT l.car_id, l.address, l.updated_at FROM vehicle_locations l JOIN vehicles v ON v.id=l.car_id COLLATE utf8mb4_unicode_ci WHERE v.status='Available' AND v.archived=0")->fetchAll();
-        if ($action === 'vehicle-locations') {
-            respond(['locations' => $locations]);
+    if ($action === 'me' && !$currentUser) {
+        respond(['user' => null, 'staff' => false]);
+    }
+    if (!in_array($action, ['fleet', 'vehicle-locations', 'register', 'login', 'staff-login', 'me'], true)) {
+        if (str_starts_with($action, 'staff-') && !$currentUser) {
+            respond(['error' => 'Staff login required'], 401);
         }
-        $vehicles = $pdo->query("SELECT v.id, v.name, v.category, v.price, v.seats, v.transmission, v.fuel, v.location, v.image, v.status, v.archived, (SELECT COUNT(*) FROM bookings b WHERE b.car_id=v.id COLLATE utf8mb4_unicode_ci AND b.status='Selesai') AS trips FROM vehicles v WHERE v.status='Available' AND v.archived=0")->fetchAll();
-        $availability = $pdo->query("SELECT car_id AS carId,start_date AS start,end_date AS end,status FROM bookings WHERE status NOT IN ('Dibatalkan','Ditolak','Selesai') AND end_date>=CURRENT_DATE")->fetchAll();
-        respond(['availability' => $availability, 'vehicles' => $vehicles, 'locations' => $locations]);
+        $currentUser = requireUser();
+    }
+    if (!in_array($action, ['register', 'login', 'staff-login'], true)) {
+        session_write_close();
+    }
+    $data = input();
+    if ($action === 'staff-fleet-save' && empty($data) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0)>0) respond(['error'=>'Empty request. Check PHP post_max_size.'],422);
+    $pdo = rodaDatabaseConnection($action);
+    if ($action === 'fleet' || $action === 'vehicle-locations') {
+        $vehicles = $pdo->query("SELECT v.id, v.name, v.category, v.price, v.seats, v.transmission, v.fuel, v.location, v.image, v.status, v.archived, (SELECT COUNT(*) FROM bookings b WHERE b.car_id=v.id AND b.status='Selesai') AS trips FROM vehicles v WHERE v.status='Available' AND v.archived=0")->fetchAll();
+        $vehicles = array_map(static fn(array $car): array => array_replace($car, ['location' => PICKUP_CAMPUS['name']]), $vehicles);
+        $locations = array_map(static fn(array $car): array => [
+            'car_id' => $car['id'], 'address' => PICKUP_CAMPUS['address'],
+        ], $vehicles);
+        if ($action === 'vehicle-locations') {
+            respond(['locations' => $locations, 'pickup' => PICKUP_CAMPUS]);
+        }
+        $availability = licenceFleetAvailability($pdo);
+        respond(['availability' => $availability, 'vehicles' => $vehicles, 'locations' => $locations, 'pickup' => PICKUP_CAMPUS]);
     }
     if ($action === 'register') {
         $name = requiredString($data, 'name');
@@ -83,18 +150,17 @@ try {
         try {
             $statement->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
         } catch (PDOException $exception) {
-            if ($exception->errorInfo[1] === 1062) {
+            if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
                 respond(['error' => 'E-mel ini sudah mempunyai akaun.'], 409);
             }
             throw $exception;
         }
         $id = (int)$pdo->lastInsertId();
         session_regenerate_id(true);
-        unset($_SESSION['admin_user']);
         $_SESSION['user'] = ['id' => $id, 'name' => $name, 'email' => $email];
         respond(['user' => $_SESSION['user']]);
     }
-    if ($action === 'login' || $action === 'admin-login') {
+    if ($action === 'login' || $action === 'staff-login') {
         $email = strtolower(requiredString($data, 'email'));
         $password = (string)($data['password'] ?? '');
         $statement = $pdo->prepare('SELECT id, name, email, password_hash FROM accounts WHERE email = ? LIMIT 1');
@@ -103,40 +169,32 @@ try {
         if (!$account || !password_verify($password, $account['password_hash'])) {
             respond(['error' => 'E-mel atau kata laluan tidak tepat.'], 401);
         }
-        if ($action === 'admin-login') {
+        if ($action === 'staff-login') {
             $check=$pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
             $check->execute([$account['id'],$account['id']]);
-            if (!$check->fetchColumn()) respond(['error'=>'Admin access required'],403);
+            if (!$check->fetchColumn()) respond(['error'=>'Staff access required'],403);
             session_regenerate_id(true);
-            $_SESSION['admin_user']=['id'=>(int)$account['id'],'name'=>$account['name'],'email'=>$account['email']];
-            $_SESSION['user']=$_SESSION['admin_user'];
+            $_SESSION['user'] = ['id' => (int) $account['id'], 'name' => $account['name'], 'email' => $account['email']];
             respond(['ok'=>true]);
         }
         session_regenerate_id(true);
-        unset($_SESSION['admin_user']);
         $_SESSION['user'] = ['id' => (int)$account['id'], 'name' => $account['name'], 'email' => $account['email']];
         $check=$pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
         $check->execute([$account['id'],$account['id']]);
-        respond(['user' => $_SESSION['user'], 'admin' => (bool)$check->fetchColumn()]);
+        respond(['user' => $_SESSION['user'], 'staff' => (bool)$check->fetchColumn()]);
     }
     if ($action === 'me') {
-        $u=user();
-        $admin=false;
-        if ($u) {
-            $q=$pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
-            $q->execute([$u['id'],$u['id']]);
-            $admin=(bool)$q->fetchColumn();
-        }
-        respond(['user'=>$u,'admin'=>$admin]);
+        $q = $pdo->prepare('SELECT 1 FROM staff WHERE user_id=? UNION SELECT 1 FROM employees WHERE user_id=? AND active=1');
+        $q->execute([$currentUser['id'], $currentUser['id']]);
+        respond(['user' => $currentUser, 'staff' => (bool) $q->fetchColumn()]);
     }
-    if (str_starts_with($action,'admin-')) {
-        $currentUser=user();
-        if (!$currentUser) respond(['error'=>'Admin login required'],401);
-    } else {
-        $currentUser = requireUser();
+    if ($action === 'licence-profile') {
+        respond([
+            'verification' => licenceSummary(currentLicence($pdo, (int) $currentUser['id'])),
+            'licencePolicy' => licencePolicy($pdo),
+        ]);
     }
     require_once __DIR__ . '/modules.php';
-    modules($pdo, $currentUser, $action, $data);
     if ($action === 'profile') {
         $statement = $pdo->prepare('SELECT name, email, avatar FROM accounts WHERE id = ?');
         $statement->execute([$currentUser['id']]);
@@ -170,75 +228,130 @@ try {
     if ($action === 'bookings') {
         $statement = $pdo->prepare("SELECT b.id, b.reference_code AS reference, b.car_id AS carId, v.name AS carName,
             b.name, b.phone, b.email, b.location, b.start_date AS start, b.end_date AS end, b.days, b.total,
-            b.status, b.created_at AS createdAt, NOT EXISTS (
+            b.status, b.end_date, v.transmission, j.stage, j.handover, j.pickup_time, j.return_time,
+            b.created_at AS createdAt, NOT EXISTS (
                 SELECT 1 FROM payments p WHERE p.booking_id=b.id AND p.status IN ('Pending','Approved')
-            ) AS canCancel
-            FROM bookings b LEFT JOIN vehicles v ON v.id=b.car_id COLLATE utf8mb4_unicode_ci WHERE b.user_id = ? ORDER BY b.created_at DESC");
+            ) AS canCancel,
+            EXISTS (SELECT 1 FROM payments p WHERE p.booking_id=b.id AND p.status IN ('Pending','Approved')) AS has_payment,
+            (SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.booking_id=b.id AND p.status='Approved') AS paid_amount,
+            (SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.booking_id=b.id AND p.status='Pending') AS pending_amount,
+            (SELECT COALESCE(SUM(p.amount),0) FROM payments p JOIN payment_details d ON d.payment_id=p.id
+                WHERE p.booking_id=b.id AND p.status='Pending' AND d.method='Cash') AS pending_cash_amount,
+            (SELECT p.status FROM payments p WHERE p.booking_id=b.id ORDER BY p.id DESC LIMIT 1) AS latest_payment_status
+            FROM bookings b LEFT JOIN vehicles v ON v.id=b.car_id
+            LEFT JOIN rental_journey j ON j.booking_id=b.id WHERE b.user_id = ? ORDER BY b.created_at DESC");
         $statement->execute([$currentUser['id']]);
-        respond(['bookings' => $statement->fetchAll()]);
+        $bookings = attachLicenceBookingSummaries($pdo, $statement->fetchAll(), licencePolicy($pdo));
+        $updates = $pdo->prepare('SELECT e.id, e.booking_id, e.stage, e.note, e.created_at
+            FROM rental_events e JOIN bookings b ON b.id=e.booking_id
+            WHERE b.user_id=? ORDER BY e.id DESC LIMIT 30');
+        $updates->execute([$currentUser['id']]);
+        respond(['bookings' => $bookings, 'updates' => $updates->fetchAll()]);
     }
     if ($action === 'create-booking') {
         $carId = requiredString($data, 'carId');
         $name = requiredString($data, 'name');
         $phone = requiredString($data, 'phone');
         $email = strtolower(requiredString($data, 'email'));
-        $location = requiredString($data, 'location');
         $start = requiredString($data, 'start');
         $end = requiredString($data, 'end');
-        $days = (int)($data['days'] ?? 0);
+        if (!preg_match('/^.{1,120}$/usD', $name) || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email)>190
+            || !preg_match('/^[0-9+() -]{8,30}$/D', $phone) || !preg_match('/^\d{8,15}$/D', preg_replace('/\D/', '', $phone))) {
+            respond(['error' => 'Check the booking contact details.', 'code' => 'booking.contact'], 422);
+        }
         $pdo->beginTransaction();
-        $v=$pdo->prepare('SELECT price,status,archived,location FROM vehicles WHERE id=? FOR UPDATE');
+        $v=$pdo->prepare('SELECT price,status,archived,location,transmission FROM vehicles WHERE id=? FOR UPDATE');
         $v->execute([$carId]);
         $vehicle=$v->fetch();
-        $rates=$vehicle&&$vehicle['status']==='Available'&&!$vehicle['archived']?[$carId=>$vehicle['price']]:[];
-        if($vehicle) $location=$vehicle['location'];
+        if (!$vehicle || $vehicle['status'] !== 'Available' || $vehicle['archived']) {
+            respond(['error' => 'This car is no longer available.', 'code' => 'booking.vehicle'], 409);
+        }
         $a=DateTimeImmutable::createFromFormat('!Y-m-d',$start);
         $z=DateTimeImmutable::createFromFormat('!Y-m-d',$end);
-        if(!$a||!$z||$a->format('Y-m-d')!==$start||$z->format('Y-m-d')!==$end||$start<date('Y-m-d')||!isset($rates[$carId]))respond(['error'=>'Invalid dates or vehicle'],422);
-        $days=(int)$a->diff($z)->format('%r%a');
-        $total=$days*$rates[$carId];
-        if($days>255)respond(['error'=>'Rental too long'],422);
-        if ($days < 1 || $total < 0 || $start >= $end) {
+        if (!$a || !$z || $a->format('Y-m-d') !== $start || $z->format('Y-m-d') !== $end || $start < date('Y-m-d') || $start > $end) {
+            respond(['error' => 'Choose valid rental dates.', 'code' => 'booking.dates'], 422);
+        }
+        $days=max(1, (int)$a->diff($z)->format('%r%a'));
+        $total=$days*$vehicle['price'];
+        if($days>255)respond(['error'=>'Rental too long', 'code' => 'booking.dates'],422);
+        if ($total < 0) {
             respond(['error' => 'Maklumat tempahan tidak sah.'], 422);
         }
-        $conflict = $pdo->prepare("SELECT COUNT(*) FROM bookings WHERE car_id = ? AND status NOT IN ('Dibatalkan','Ditolak','Selesai') AND start_date < ? AND end_date > ?");
-        $conflict->execute([$carId, $end, $start]);
-        if ((int)$conflict->fetchColumn() > 0) {
-            respond(['error' => 'Kereta ini telah ditempah untuk tarikh tersebut.'], 409);
+        if (fleetBookingConflicts($pdo, $carId, $start, $end)) {
+            respond(['error' => 'Kereta ini telah ditempah untuk tarikh tersebut.', 'code' => 'booking.dates'], 409);
+        }
+        if (array_key_exists('quotedCents', $data) && $data['quotedCents'] !== (int) round($total * 100)) {
+            respond(['error' => 'The rental rate changed. Review the new total.', 'code' => 'booking.price',
+                'dailyRate' => (float) $vehicle['price']], 409);
         }
         $reference = 'RD-' . strtoupper(bin2hex(random_bytes(6)));
         $statement = $pdo->prepare('INSERT INTO bookings (id, user_id, reference_code, car_id, name, phone, email, location, start_date, end_date, days, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $licence = requiredString($data, 'licence');
-        $expiry = requiredString($data, 'expiry');
-        $expiryDate = DateTimeImmutable::createFromFormat('!Y-m-d', $expiry);
-        if (strlen($licence)>80 || !$expiryDate || $expiryDate->format('Y-m-d')!==$expiry || $expiry<$end) respond(['error'=>'Invalid licence or expiry'],422);
-        $method = $data['method'] ?? '';
-        $receipt = $data['receipt'] ?? '';
-        if (!in_array($method,['QR','Cash','Bank'],true)) respond(['error'=>'Invalid method'],422);
-        if ($method==='QR' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn())) respond(['error'=>'QR not configured or receipt missing'],422);
-        if ($method==='Bank' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn())) respond(['error'=>'Bank not configured or receipt missing'],422);
-        $payRef = $method==='Cash' ? 'CASH-'.bin2hex(random_bytes(10)) : requiredString($data,'reference');
-        if(strlen($payRef)>100) respond(['error'=>'Invalid payment reference'],422);
         $pickup=$data['pickupTime']??'10:00'; $return=$data['returnTime']??'10:00';
-        foreach([$pickup,$return] as $time) if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$time))respond(['error'=>'Invalid time'],422);
+        foreach([$pickup,$return] as $time) if(!is_string($time)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$time))respond(['error'=>'Invalid time'],422);
+        if ($start === $end && $return <= $pickup) {
+            $pdo->rollBack();
+            respond(['error' => 'Return time must be later than pickup for a same-day rental.'], 422);
+        }
+        $pickupAt = $start . ' ' . $pickup . ':00';
+        if ($pickupAt <= date('Y-m-d H:i:s')) {
+            respond(['error' => 'Choose a future pickup time.', 'code' => 'booking.pickup_time'], 422);
+        }
         $handover=$data['handover']??'Pickup'; $address=trim((string)($data['deliveryAddress']??''));
-        if(!in_array($handover,['Pickup','Delivery'],true)||($handover==='Delivery'&&($address===''||strlen($address)>255)))respond(['error'=>'Invalid delivery address'],422);
+        if(!in_array($handover,['Pickup','Delivery'],true)||($handover==='Delivery'&&!preg_match('/^.{1,255}$/usD', $address))) {
+            respond(['error'=>'Invalid delivery address', 'code' => 'booking.delivery'],422);
+        }
+        $location = bookingPickupLocation($data, $handover);
+        $userId = (int) $currentUser['id'];
+        licenceQuery($pdo, 'SELECT id FROM accounts WHERE id=? FOR UPDATE', [$userId]);
+        $primary = currentLicence($pdo, $userId, true);
+        $legacy = !array_key_exists('licenceRevision', $data);
+        if (!$legacy) {
+            if (licenceRevisionId($data['licenceRevision']) !== (int) ($primary['id'] ?? 0)) {
+                respond(['error' => 'Your licence submission changed. Refresh and try again.', 'code' => 'licence.revision_changed'], 409);
+            }
+        } else {
+            $primary = saveCurrentLicence($pdo, $userId, $primary, licenceSubmission($data, $name));
+        }
+        $additional = licenceAdditionalSubmissions($data, $primary);
+        $policy = licencePolicy($pdo);
+        $verificationPending = licenceCheckoutAssessment($primary,$additional,$end,$vehicle['transmission'],$policy,$legacy);
+        $payAfterApproval = ($data['payAfterApproval'] ?? false) === true;
+
         $bookingId=uuid();
-        $statement->execute([$bookingId, $currentUser['id'], $reference, $carId, $name, $phone, $email, $location, $start, $end, $days, $total]);
-         $pdo->prepare('INSERT INTO rental_journey(booking_id,pickup_time,return_time,handover,delivery_address) VALUES(?,?,?,?,?)')->execute([$bookingId,$pickup,$return,$handover,$handover==='Delivery'?$address:'']);
-        $v=$pdo->prepare("INSERT INTO verification(user_id,licence,expiry) VALUES(?,?,?) ON DUPLICATE KEY UPDATE status=IF(licence=VALUES(licence) AND expiry=VALUES(expiry) AND status='Approved','Approved','Pending'),licence=VALUES(licence),expiry=VALUES(expiry)");
-        $v->execute([$currentUser['id'],$licence,$expiry]);
-        $amount=($method!=='Cash'&&($data['paymentPlan']??'full')==='deposit')?round($total*.2,2):$total;
-        $pdo->prepare('INSERT INTO payments(booking_id,amount,reference) VALUES(?,?,?)')->execute([$bookingId,$amount,$payRef]);
-        $pdo->prepare('INSERT INTO payment_details(payment_id,method,receipt) VALUES(?,?,?)')->execute([$pdo->lastInsertId(),$method,$method!=='Cash'?$receipt:null]);
+        $statement->execute([$bookingId, $userId, $reference, $carId, $name, $phone, $email, $location, $start, $end, $days, $total]);
+        licenceQuery($pdo, 'INSERT INTO rental_journey(booking_id,pickup_time,return_time,handover,delivery_address) VALUES(?,?,?,?,?)',
+            [$bookingId,$pickup,$return,$handover,$handover==='Delivery'?$address:'']);
+        licenceQuery($pdo, 'INSERT INTO booking_licence_checks(booking_id,allow_pending_payment,release_pending_hold_after) VALUES(?,?,?)',
+            [$bookingId, (int) (!$verificationPending && !$payAfterApproval), $verificationPending ? $pickupAt : null]);
+        setBookingDriver($pdo, $bookingId, 0, null, $primary);
+        foreach ($additional as $slot => $submission) {
+            setBookingDriver($pdo, $bookingId, $slot, null, writeLicenceRevision($pdo, $userId, false, $submission));
+        }
+
+        $method = $data['method'] ?? '';
+        $paymentSubmitted = !$payAfterApproval && !$verificationPending && $method !== '';
+        if ($paymentSubmitted) {
+            $receipt = $data['receipt'] ?? '';
+            if (!in_array($method,['QR','Cash','Bank'],true)) respond(['error'=>'Invalid method'],422);
+            if ($method==='QR' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='qr'")->fetchColumn())) respond(['error'=>'QR not configured or receipt missing'],422);
+            if ($method==='Bank' && (!validImage($receipt) || !$pdo->query("SELECT setting_value FROM rental_settings WHERE setting_key='bank'")->fetchColumn())) respond(['error'=>'Bank not configured or receipt missing'],422);
+            $payRef = $method==='Cash' ? 'CASH-'.bin2hex(random_bytes(10)) : requiredString($data,'reference');
+            if(strlen($payRef)>100) respond(['error'=>'Invalid payment reference'],422);
+            $amount=($method!=='Cash'&&($data['paymentPlan']??'full')==='deposit')?round($total*.2,2):$total;
+            licenceQuery($pdo, 'INSERT INTO payments(booking_id,amount,reference) VALUES(?,?,?)', [$bookingId,$amount,$payRef]);
+            licenceQuery($pdo, 'INSERT INTO payment_details(payment_id,method,receipt) VALUES(?,?,?)', [$pdo->lastInsertId(),$method,$method!=='Cash'?$receipt:null]);
+        }
+        $booking = ['id' => $bookingId, 'status' => 'Menunggu pengesahan', 'end_date' => $end, 'total' => $total, 'transmission' => $vehicle['transmission']];
+        $licence = licenceBookingState($pdo, $booking, $policy, true);
         $pdo->commit();
-        respond(['reference' => $reference]);
+        respond(['id' => $bookingId, 'reference' => $reference, 'verificationPending' => $verificationPending,
+            'paymentSubmitted' => $paymentSubmitted, 'licence' => $licence]);
     }
     if ($action === 'cancel-booking') {
         $id = requiredString($data, 'id');
         $statement = $pdo->prepare("UPDATE bookings SET status = 'Dibatalkan' WHERE id = ? AND user_id = ? AND status = 'Menunggu pengesahan' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id=bookings.id AND p.status IN ('Pending','Approved'))");
         $statement->execute([$id, $currentUser['id']]);
-        if(!$statement->rowCount()) respond(['error'=>'Contact admin to cancel a booking with payment'],409);
+        if(!$statement->rowCount()) respond(['error'=>'Contact staff to cancel a booking with payment'],409);
         respond(['ok' => true]);
     }
     if ($action === 'delete-bookings') {
@@ -246,12 +359,8 @@ try {
         $statement->execute([$currentUser['id']]);
         respond(['ok' => true]);
     }
+    modules($pdo, $currentUser, $action, $data);
     respond(['error' => 'Tindakan API tidak dikenali.'], 404);
 } catch (Throwable $exception) {
-    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    error_log($exception->getMessage());
-    if (isset($action) && str_starts_with($action, 'admin-fleet-')) {
-        respond(['error' => 'Vehicle operation failed. SQL/PHP error code: '.$exception->getCode().'. Check Apache error.log for details.'], 500);
-    }
-    respond(['error' => 'Ralat pelayan. Pastikan database telah diimport dan konfigurasi betul.'], 500);
+    rodaApiFailure($exception, $pdo ?? null, is_string($action ?? null) ? $action : '');
 }

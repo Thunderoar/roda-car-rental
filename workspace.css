@@ -1,0 +1,417 @@
+/* Shared Roda shell, buttons and sign-in form. Theme tokens live in premium.css. */
+:root {
+    color-scheme: light;
+    --ink: #25221e;
+    --muted: #8a7a56;
+    --green: #47433b;
+    --green-dark: #37332d;
+    --lime: #eeca79;
+    --paper: #fff;
+    --canvas: #f7f4ed;
+    --line: #ebe6db;
+    --red: #b44337;
+    --shadow: 0 14px 40px rgba(105,77,24, .09);
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+}
+button, input, select {
+    font: inherit;
+}
+button {
+    cursor: pointer;
+}
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 3px solid rgba(105,77,24, .35);
+    outline-offset: 2px;
+}
+.app-shell {
+    min-height: 100vh;
+}
+.sidebar {
+    background: #2c2a25;
+    color: #fff;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    left: 0;
+    padding: 27px 19px;
+    position: fixed;
+    top: 0;
+    width: 238px;
+    z-index: 5;
+}
+.brand {
+    align-items: center;
+    color: inherit;
+    display: flex;
+    gap: 11px;
+    margin: 0 10px 48px;
+    text-decoration: none;
+}
+.brand-mark {
+    align-items: center;
+    background: var(--lime);
+    border-radius: 12px;
+    color: #2c2a25;
+    display: flex;
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    height: 38px;
+    justify-content: center;
+    width: 38px;
+}
+.brand-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0;
+}
+.brand-caption {
+    color: #d9cdb1;
+    font-size: 11px;
+    margin-top: 2px;
+}
+.nav-label {
+    color: #c4b38d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    margin: 0 12px 11px;
+    text-transform: uppercase;
+}
+.nav-list {
+    display: grid;
+    gap: 6px;
+}
+.nav-link {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    color: #e6dfcd;
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 12px;
+    min-height: 45px;
+    padding: 0 12px;
+    text-align: left;
+    text-decoration: none;
+    width: 100%;
+}
+.nav-link:hover, .nav-link.active {
+    background: #454139;
+    color: #fff;
+}
+.nav-link.active {
+    box-shadow: inset 3px 0 var(--lime);
+}
+.nav-icon {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 19px;
+    justify-content: center;
+    width: 19px;
+}
+.nav-icon svg {
+    fill: none;
+    height: 18px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+    width: 18px;
+}
+.sidebar-spacer {
+    flex: 1;
+}
+.help-box {
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 11px;
+    margin: 20px 2px 5px;
+    padding: 15px;
+}
+.help-box strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+.help-box p {
+    color: #d7ceb8;
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 0 0 12px;
+}
+.help-box a {
+    color: var(--lime);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.main-area {
+    margin-left: 238px;
+    min-height: 100vh;
+}
+.topbar {
+    align-items: center;
+    background: rgba(250,249,246,.92);
+    border-bottom: 1px solid rgba(225,231,223,.8);
+    display: flex;
+    justify-content: space-between;
+    min-height: 76px;
+    padding: 0 42px;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    backdrop-filter: blur(14px);
+}
+.breadcrumb {
+    color: var(--muted);
+    font-size: 12px;
+}
+.breadcrumb a {
+    color: inherit;
+    text-underline-offset: 2px;
+}
+.breadcrumb strong {
+    color: var(--ink);
+    font-weight: 700;
+}
+.user-area {
+    align-items: center;
+    display: flex;
+    gap: 11px;
+}
+.profile-trigger {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    padding: 3px;
+    text-align: right;
+}
+.profile-trigger:hover .user-copy strong {
+    color: var(--green);
+}
+.topbar-actions {
+    align-items: center;
+    display: flex;
+    gap: 9px;
+}
+.user-copy {
+    text-align: right;
+}
+.user-copy strong {
+    display: block;
+    font-size: 12px;
+}
+.user-copy span {
+    color: var(--muted);
+    display: block;
+    font-size: 10px;
+    margin-top: 3px;
+}
+.avatar {
+    align-items: center;
+    background: #efe7d2;
+    border-radius: 50%;
+    color: var(--green-dark);
+    display: flex;
+    font-size: 12px;
+    font-weight: 800;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+.avatar img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+.content {
+    margin: 0 auto;
+    max-width: 1430px;
+    padding: 35px 42px 55px;
+}
+.page-heading {
+    align-items: end;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 23px;
+}
+.page-heading h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 29px;
+    letter-spacing: 0;
+    line-height: 1.2;
+    margin: 0;
+}
+.page-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 8px 0 0;
+}
+.date-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.primary-button, .secondary-button, .danger-button {
+    align-items: center;
+    border: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 700;
+    gap: 8px;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 15px;
+    transition: background .16s ease, transform .16s ease;
+}
+.primary-button {
+    background: var(--green);
+    color: white;
+}
+.primary-button:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}
+.secondary-button {
+    background: #f4f1eb;
+    color: var(--green-dark);
+}
+.secondary-button:hover {
+    background: #eeeae0;
+}
+.danger-button {
+    background: #faeeeb;
+    color: var(--red);
+    min-height: 34px;
+}
+.danger-button:hover {
+    background: #f6dfda;
+}
+
+.auth-brand-mark {
+    align-items: center;
+    background: var(--lime);
+    border-radius: 10px;
+    color: #2c2a25;
+    display: flex;
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    height: 37px;
+    justify-content: center;
+    width: 37px;
+}
+.auth-panel {
+    align-self: center;
+    justify-self: center;
+    max-width: 425px;
+    padding: 48px 44px;
+    width: 100%;
+}
+.auth-panel h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 25px;
+    letter-spacing: 0;
+    margin: 0;
+}
+.auth-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 8px 0 21px;
+}
+
+.auth-form {
+    display: grid;
+    gap: 13px;
+}
+.auth-field label {
+    color: #746544;
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    margin: 0 0 6px 2px;
+}
+.auth-field input {
+    background: #fff;
+    border: 1px solid #e8e4d8;
+    border-radius: 7px;
+    color: var(--ink);
+    min-height: 43px;
+    padding: 0 12px;
+    width: 100%;
+}
+.auth-field input::placeholder {
+    color: #b3a688;
+}
+
+.auth-message {
+    background: #faeeeb;
+    border-radius: 7px;
+    color: #993f34;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0 0 13px;
+    padding: 10px 12px;
+}
+.auth-message.success {
+    background: #f5f1e5;
+    color: #6b5525;
+}
+
+.auth-heading {
+    align-items: start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+}
+.auth-heading .auth-brand-mark {
+    margin-bottom: 14px;
+}
+
+.auth-staff-entry {
+    border-block-start: 1px solid var(--line);
+    margin-block-start: 18px;
+    padding-block-start: 12px;
+}
+.auth-staff-link {
+    align-items: center;
+    border-radius: 8px;
+    color: var(--green-dark);
+    display: flex;
+    font-size: .875rem;
+    font-weight: 700;
+    gap: 9px;
+    min-height: 44px;
+    padding: 7px 10px;
+    text-decoration: none;
+}
+.auth-staff-link:hover {
+    background: var(--surface);
+}
+.auth-staff-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.auth-staff-link svg {
+    flex: none;
+    height: 17px;
+    width: 17px;
+}
+.auth-staff-link svg:last-child {
+    margin-inline-start: auto;
+}

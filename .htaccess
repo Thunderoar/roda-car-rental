@@ -2,6 +2,7 @@ DirectoryIndex SistemSewaanKereta.html
 Options -Indexes
 
 RedirectMatch 404 "(?i)(?:^|/)\.git(?:/|$)"
+RedirectMatch 404 "(?i)(?:^|/)admin(?:/|$)"
 
 <FilesMatch "(?i)^(?:config\.php|\.user\.ini|.*\.sql)$">
     Require all denied

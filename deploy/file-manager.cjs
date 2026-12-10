@@ -59,7 +59,7 @@ async function openManager(context, urls) {
     await manager.locator('#currentPath').waitFor();
     const initial = (await manager.locator('#currentPath').innerText()).trim();
     if (initial === '/') await enterFolder(manager, 'htdocs', '/htdocs');
-    if (initial === '/htdocs/admin' || initial === '/htdocs/fleet-photos') {
+    if (['admin', 'staff', 'fleet-photos', 'ocr', 'owner-photos'].some(folder => initial === `/htdocs/${folder}`)) {
         await enterFolder(manager, '..', '/htdocs');
     }
     await waitForDirectory(manager, '/htdocs');
@@ -78,7 +78,7 @@ async function enterFolder(page, name, path) {
 
 async function snapshot(page, names, destination) {
     await waitForDirectory(page, '/htdocs');
-    for (const folder of ['.', 'admin', 'fleet-photos']) {
+    for (const folder of new Set(names.map(dirname))) {
         const namesInFolder = names.filter(name => dirname(name) === folder);
         if (!namesInFolder.length) continue;
         if (folder !== '.') {

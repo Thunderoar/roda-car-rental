@@ -27,12 +27,20 @@ USERNAME = 'if0_43581282'
 WEBROOT = '/htdocs'
 STATE = Path(os.environ.get('XDG_STATE_HOME') or (Path.home() / '.local/state')) / 'roda/releases'
 DEFAULT_BUNDLE = STATE / 'roda-htdocs.zip'
-ASSETS = ('premium.css', 'booking-calendar.js', 'payment-ui.js', 'experience.js', 'journey.js')
+ASSETS = ('workspace.css', 'premium.css', 'session.js', 'booking-calendar.js', 'booking-timeline.js', 'pickup-map.js', 'customer-icons.js', 'payment-ui.js', 'experience.js', 'journey.js')
 PHOTOS = tuple(f'fleet-photos/{car}.webp' for car in ('axia', 'city', 'corolla', 'myvi', 'vellfire', 'x50'))
+OWNER_PHOTOS = tuple(f'owner-photos/{photo}.webp' for photo in ('portrait', 'sports-car', 'mirror', 'campus'))
+OCR_FILES = tuple(f'ocr/{name}' for name in (
+    'LICENSE.txt', 'SOURCES.txt', 'tesseract.min.js', 'tesseract.min.js.LICENSE.txt', 'worker.min.js', 'worker.min.js.LICENSE.txt',
+    'tesseract-core-lstm.js', 'tesseract-core-lstm.wasm', 'eng.traineddata.gz', 'msa.traineddata.gz',
+))
 FILES = (
-    *PHOTOS, 'fleet-photos/credits.html', 'vehicle-placeholder.svg', *ASSETS,
-    'host.php', 'fleet.php', 'modules.php', 'api.php', 'portal.php', 'vehicle-upload.php',
-    'admin/guard.php', 'admin/fleet-ui.js', 'admin/login.php', 'admin/dashboard.php', 'index.html',
+    *PHOTOS, *OWNER_PHOTOS, 'fleet-photos/credits.html', 'home-hero.webp', 'home-backdrop.webp', 'vehicle-placeholder.svg', *ASSETS,
+    'host.php', 'db-runtime.php', 'fleet.php', 'modules.php', 'licence-verification.php', 'licence-evidence.php', 'licence-scan.js', 'licence-layout.js', *OCR_FILES,
+    'api.php', 'portal.php', 'vehicle-upload.php',
+    'staff/guard.php', 'staff/fleet-ui.js', 'staff/licence-ui.js', 'staff/licence-review.js',
+    'staff/login.php', 'staff/dashboard.php', 'staff/dashboard.js', 'staff/booking-register.js', 'staff/booking-details.js', 'staff/payment-register.js', 'staff/overview.js', 'staff/workspace.css',
+    'admin/.htaccess', 'index.html',
 )
 
 
@@ -168,6 +176,11 @@ def build(path):
         for name in FILES:
             if name == 'host.php':
                 continue
+            if name == 'admin/.htaccess':
+                retired = stage / name
+                retired.parent.mkdir(parents=True, exist_ok=True)
+                retired.write_bytes((DEPLOY / 'retired-workspace.htaccess').read_bytes())
+                continue
             original = SOURCE / ('SistemSewaanKereta.html' if name == 'index.html' else name)
             if not original.is_file() or original.resolve() != original:
                 raise ValueError(f'Expected a regular source file: {original}')
@@ -180,6 +193,16 @@ def build(path):
             raise ValueError('Hosted patch conflicts with the current source. Reconcile it before publishing.\n' + result.stderr.strip())
         index = stage / 'index.html'
         html = (stage / 'SistemSewaanKereta.html').read_text()
+        browser_key = os.environ.get('RODA_GOOGLE_MAPS_BROWSER_KEY')
+        if browser_key:
+            if not re.fullmatch(r'[A-Za-z0-9_-]+', browser_key):
+                raise ValueError('The Google Maps browser key has an invalid format.')
+            html, matches = re.subn(
+                r'(name="roda-google-maps-browser-key" content=")"',
+                lambda match: f'{match[1]}{browser_key}"', html,
+            )
+            if matches != 1:
+                raise ValueError('Expected one Google Maps browser key field on the homepage.')
         for asset in ASSETS:
             version = digest((stage / asset).read_bytes())[:12]
             markup = rf'((?:src|href)="{re.escape(asset)})(?:\?v=[^"&]+)?"'

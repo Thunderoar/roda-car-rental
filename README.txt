@@ -1,12 +1,12 @@
 RODA — XAMPP PHP 8.1+ / MySQL
 1. Back up existing database. Extract Summation into htdocs.
-2. Existing database: import upgrade.sql only. New installation: import database.sql.
-3. Open http://localhost/Summation/SistemSewaanKereta.html and register your own admin account normally.
-4. In phpMyAdmin SQL, grant admin access to that account (replace email):
-INSERT INTO roda_rental.staff(user_id) SELECT id FROM roda_rental.accounts WHERE email='your-admin@example.com';
-5. Login, click Management. Customer submits licence details, admin verifies and approves booking, customer submits bank transfer reference, admin checks actual bank statement and approves payment, then confirms booking after full payment. Mark ongoing and completed at handover/return.
-No payment gateway, automatic licence verification, document upload or refund processing. Do not enter real personal data in a public demo. Configure HTTPS, access controls and production database credentials before deployment. Existing bookings retained. Cancel only pending bookings; delete history only cancelled/rejected bookings. Existing UI translations remain partial.
+2. New installation: import database.sql. For an existing V4 database, apply deploy/migrations/005-licence-verification.sql, 006-licence-evidence.sql and 007-fleet-maintenance.sql in order. Apply the earlier upgrades first if the database predates V4.
+3. Open http://localhost/Summation/SistemSewaanKereta.html and register the owner's account normally.
+4. In phpMyAdmin SQL, grant the owner role to that account (replace the email):
+INSERT INTO roda_rental.staff(user_id) SELECT id FROM roda_rental.accounts WHERE email='owner@example.com';
+5. Sign in to the staff workspace and review submissions in Customers & licences. Check every driver before approving a booking. After booking approval, the customer can arrange cash at handover or submit transfer proof from My bookings. Check full payment and the drivers' original licences before handing over the keys.
+Staff review licences and payment evidence manually. The owner can enable requested licence photos and set probationary and foreign-licence policies. See deploy/README.md for the database and evidence requirements. Use sample data in demos.
 
-Separate admin portal: /Summation/admin/login.php. Register an account on customer site, then grant staff role using SQL as before. Re-import upgrade.sql to create missing payments table with matching booking ID collation. Existing tables are preserved. Admin dashboard includes booking, payment and verification management; fleet CRUD and reports are not implemented. PHP and JS syntax checked; live database/browser testing pending.
+Staff sign-in is at /Summation/staff/login.php. Use the staff workspace to manage bookings, payments, fleet and verification. Staff account access is maintained in the database by the site operator.
 
-Navigation update: replace project files; existing working database needs no import. Admin and customer share one PHP session. Logout from either portal signs out both. Admin link appears in customer profile after server role check. SQL files use utf8mb4_general_ci for the known local database.
+The staff workspace and customer site share one PHP session. Signing out from either signs out both. The return link to the staff workspace appears after the server checks staff access.
