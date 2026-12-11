@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="ms">
+<html lang="ms" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Log masuk staf · Roda</title>
+<script>
+try {
+    if (localStorage.getItem('roda-theme') === 'light') document.documentElement.dataset.theme = 'light';
+} catch {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -17,7 +22,7 @@
     <div class="auth-heading">
         <span class="auth-brand-mark" aria-hidden="true">R</span>
         <div class="staff-account-links">
-            <button class="secondary-button" id="theme" type="button">Mod gelap</button>
+            <button class="secondary-button" id="theme" type="button">Mod cerah</button>
             <button class="secondary-button" id="lang" type="button" lang="en">English</button>
         </div>
     </div>
@@ -50,10 +55,9 @@
 (() => {
     'use strict';
 
-    let theme = 'light';
+    let theme = document.documentElement.dataset.theme;
     let lang = 'ms';
     try {
-        if (localStorage.getItem('roda-theme') === 'dark') theme = 'dark';
         if (localStorage.getItem('roda-language') === 'en') lang = 'en';
     } catch {}
     let failure = null;

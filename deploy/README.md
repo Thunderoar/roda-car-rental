@@ -55,6 +55,10 @@ Use phpMyAdmin for a release that adds or changes tables. Export the current dat
 
 Apply `migrations/007-fleet-maintenance.sql` before publishing the updated fleet maintenance form. Existing service notes stay in the history. Fresh installs get the updated fields from `database.sql`.
 
+### Demo fleet
+
+`demo-fleet.sql` adds the 16-car Besut campus catalog to empty `vehicles` and `vehicle_locations` tables. It belongs inside the demo seed transaction. Prices are illustrative daily rates informed by [WAHDAH's Terengganu catalog](https://www.wahdah.my/cars/terengganu). Model years, colours and odometer readings are populated for the example inventory. The photos represent the models and are credited in `fleet-photos/credits.html`. For real rental units, enter verified registration plates and replace the example data with the operator's inventory details and photos.
+
 ### Driving licence verification
 
 Before installing the verification release on an existing database, apply `migrations/005-licence-verification.sql` and then `migrations/006-licence-evidence.sql`. Fresh installs get the same tables from `database.sql`.

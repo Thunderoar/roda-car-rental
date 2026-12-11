@@ -122,7 +122,7 @@ async function upload(page, path) {
 async function verifySite(context, url) {
     const site = await context.newPage();
     await site.goto(url, { waitUntil: 'domcontentloaded' });
-    await site.locator('#guest-hero-title').waitFor({ timeout: 20000 });
+    await site.locator('#home-title, #guest-hero-title').waitFor({ timeout: 20000 });
     const cars = site.locator('#cars-grid .car-card');
     const empty = site.getByText(/Tiada kereta ditemui|No cars found/i).first();
     await cars.first().or(empty).waitFor({ timeout: 20000 });

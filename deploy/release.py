@@ -28,8 +28,11 @@ WEBROOT = '/htdocs'
 STATE = Path(os.environ.get('XDG_STATE_HOME') or (Path.home() / '.local/state')) / 'roda/releases'
 DEFAULT_BUNDLE = STATE / 'roda-htdocs.zip'
 ASSETS = ('workspace.css', 'premium.css', 'session.js', 'booking-calendar.js', 'booking-timeline.js', 'pickup-map.js', 'customer-icons.js', 'payment-ui.js', 'experience.js', 'journey.js')
-PHOTOS = tuple(f'fleet-photos/{car}.webp' for car in ('axia', 'city', 'corolla', 'myvi', 'vellfire', 'x50'))
-OWNER_PHOTOS = tuple(f'owner-photos/{photo}.webp' for photo in ('portrait', 'sports-car', 'mirror', 'campus'))
+PHOTOS = tuple(f'fleet-photos/{car}.webp' for car in (
+    'alza', 'ativa', 'axia', 'bezza', 'city', 'corolla', 'corolla-cross', 'hrv',
+    'innova', 'myvi', 'saga', 'vellfire', 'vios', 'x50', 'x70', 'yaris',
+))
+OWNER_PHOTOS = tuple(f'owner-photos/{photo}.webp' for photo in ('portrait', 'sports-car', 'mirror', 'campus', 'navy-suit'))
 OCR_FILES = tuple(f'ocr/{name}' for name in (
     'LICENSE.txt', 'SOURCES.txt', 'tesseract.min.js', 'tesseract.min.js.LICENSE.txt', 'worker.min.js', 'worker.min.js.LICENSE.txt',
     'tesseract-core-lstm.js', 'tesseract-core-lstm.wasm', 'eng.traineddata.gz', 'msa.traineddata.gz',

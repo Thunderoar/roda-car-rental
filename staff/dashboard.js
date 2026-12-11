@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 let lang = document.documentElement.lang;
-let theme = document.documentElement.dataset.theme || 'light';
+let theme = document.documentElement.dataset.theme;
 let data;
 let owner = false;
 const t = (ms, en) => lang === 'en' ? en : ms;

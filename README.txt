@@ -1,6 +1,7 @@
 RODA — XAMPP PHP 8.1+ / MySQL
-1. Back up existing database. Extract Summation into htdocs.
-2. New installation: import database.sql. For an existing V4 database, apply deploy/migrations/005-licence-verification.sql, 006-licence-evidence.sql and 007-fleet-maintenance.sql in order. Apply the earlier upgrades first if the database predates V4.
+1. Extract the Summation folder into XAMPP's htdocs folder. Start Apache and MySQL.
+2. For a new installation, import database.sql in phpMyAdmin. The group handoff ZIP also includes database-demo.sql with the 16-car Besut demo fleet. Choose one installer for a fresh database. If your local database uses a different username or password, set it in config.php.
+   For an existing V4 database, back it up and apply deploy/migrations/005-licence-verification.sql, 006-licence-evidence.sql and 007-fleet-maintenance.sql in order. Apply the earlier upgrades first if the database predates V4.
 3. Open http://localhost/Summation/SistemSewaanKereta.html and register the owner's account normally.
 4. In phpMyAdmin SQL, grant the owner role to that account (replace the email):
 INSERT INTO roda_rental.staff(user_id) SELECT id FROM roda_rental.accounts WHERE email='owner@example.com';

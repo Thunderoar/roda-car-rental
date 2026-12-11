@@ -8,14 +8,14 @@ $escape = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | EN
 $initial = $escape(mb_strtoupper(mb_substr($account['name'], 0, 1)));
 ?>
 <!doctype html>
-<html lang="ms">
+<html lang="ms" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roda · Ruang kerja staf</title>
 <script>
 try {
-    document.documentElement.dataset.theme = localStorage.getItem('roda-theme') === 'dark' ? 'dark' : 'light';
+    if (localStorage.getItem('roda-theme') === 'light') document.documentElement.dataset.theme = 'light';
     document.documentElement.lang = localStorage.getItem('roda-language') === 'en' ? 'en' : 'ms';
 } catch {}
 </script>
@@ -82,8 +82,8 @@ try {
                         <fieldset>
                             <legend data-label="appearance">Paparan</legend>
                             <div class="account-options">
-                                <label><input type="radio" name="account-theme" value="light" checked><span data-label="light">Cerah</span></label>
-                                <label><input type="radio" name="account-theme" value="dark"><span data-label="dark">Gelap</span></label>
+                                <label><input type="radio" name="account-theme" value="light"><span data-label="light">Cerah</span></label>
+                                <label><input type="radio" name="account-theme" value="dark" checked><span data-label="dark">Gelap</span></label>
                             </div>
                         </fieldset>
                     </div>

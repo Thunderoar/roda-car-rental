@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="ms">
+<html lang="ms" data-theme="dark">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#f7f4ed">
+	<meta name="theme-color" content="#191714">
 	<meta name="description" content="Roda ialah projek sewaan kereta untuk Kampus Besut UniSZA. Kenali pasukan Roda, bandingkan kereta dan pilih lokasi ambil di kampus.">
 	<meta name="roda-google-maps-browser-key" content="">
 
 <script>
 try {
-    document.documentElement.dataset.theme = localStorage.getItem('roda-theme') === 'dark' ? 'dark' : 'light';
-}
-catch (e) {
-    document.documentElement.dataset.theme = 'light';
-}
+    if (localStorage.getItem('roda-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f7f4ed';
+    }
+} catch {}
 </script>
 	<title>Roda | Sistem Sewaan Kereta</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3006,7 +3006,7 @@ html[data-theme="dark"] body[data-layout="site"] .guest-header {
 .home-owner-photos {
     display: grid;
     gap: clamp(8px, 1.4vw, 16px);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     list-style: none;
     margin: clamp(16px, 2.6vw, 26px) 0 0;
     padding: 0;
@@ -3050,6 +3050,10 @@ html[data-theme="dark"] body[data-layout="site"] .guest-header {
     --portrait-origin: 77% 70%;
     --portrait-scale: 1.43;
 }
+.home-owner-navy-suit {
+    --portrait-origin: 41% 59%;
+    --portrait-scale: 1.85;
+}
 .home-campus {
     background: color-mix(in srgb, var(--lime) 12%, var(--paper));
 }
@@ -3090,7 +3094,9 @@ html[data-theme="dark"] body[data-layout="site"] .guest-header {
     .home-hero, .home-guide ol {
         grid-template-columns: minmax(0, 1fr);
     }
-    .home-owner-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-owner-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .home-owner-photos li { grid-column: span 2; }
+    .home-owner-photos li:last-child:nth-child(odd) { grid-column: 2 / span 2; }
     .home-hero {
         border-radius: 20px;
         min-height: 0;
@@ -3489,6 +3495,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 										<p class="fleet-result-count" aria-live="polite" aria-atomic="true"><span id="result-count">Memuatkan senarai kereta</span></p>
 										<a class="home-link" id="fleet-view-all" href="#cars" data-roda-route hidden></a>
 									</div>
+									<p class="fleet-result-count" data-guest-en="Demo fleet. Photos and rates are for reference.">Armada demonstrasi. Foto dan kadar adalah untuk rujukan.</p>
 								</div>
 								<div class="fleet-controls">
 									<label class="fleet-control"><span data-guest-en="Vehicle type">Jenis kereta</span>
@@ -3522,6 +3529,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
 								<li class="home-owner-sports-car"><img src="owner-photos/sports-car.webp" width="1240" height="947" loading="lazy" decoding="async" alt="Ahli pasukan duduk di dalam kereta sukan merah binaan blok" data-guest-en-alt="Team member sitting in a red brick-built sports car"></li>
 								<li class="home-owner-mirror"><img src="owner-photos/mirror.webp" width="810" height="1080" loading="lazy" decoding="async" alt="Ahli pasukan berbaju biru tua mengambil gambar di cermin" data-guest-en-alt="Team member in a navy shirt taking a mirror photo"></li>
 								<li class="home-owner-campus"><img src="owner-photos/campus.webp" width="1080" height="1440" loading="lazy" decoding="async" alt="Ahli pasukan berbaju putih dan bertali leher hitam di luar" data-guest-en-alt="Team member outdoors in a white shirt and black tie"></li>
+								<li class="home-owner-navy-suit"><img src="owner-photos/navy-suit.webp" width="960" height="1280" loading="lazy" decoding="async" alt="Pemilik Roda berkaca mata dan memakai sut biru tua" data-guest-en-alt="Roda owner wearing glasses and a navy suit"></li>
 							</ul>
 						</section>
 						<section class="home-campus" aria-labelledby="home-campus-title">
@@ -5704,7 +5712,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
     showRoute();
 })();
 </script>
-<div class="roda-settings" id="roda-settings"><button type="button" id="theme-toggle" aria-label="Toggle theme">Dark mode</button><select id="language-toggle" aria-label="Language"><option value="ms">BM</option><option value="en">EN</option></select></div>
+<div class="roda-settings" id="roda-settings"><button type="button" id="theme-toggle" aria-label="Toggle theme">☀ Mod cerah</button><select id="language-toggle" aria-label="Language"><option value="ms">BM</option><option value="en">EN</option></select></div>
 <script>
 (() => {
     const dict = { "Urus pembayaran dan pengesahan lesen anda.": "Manage your payments and licence verification.", "Selamat datang": "Welcome", "Perjalanan anda, cara anda": "Your journey, your way", "Sewa kereta. Jalan ikut cara anda.": "Rent a car. Travel your way.", "Log masuk untuk mengurus tempahan, atau cipta akaun untuk bermula.": "Sign in to manage bookings or create an account to get started.", "Pilihan kereta pelbagai": "Wide selection of cars", "Tempahan lebih mudah": "Easy booking", "Log masuk ke akaun Roda anda.": "Sign in to your Roda account.", "Daftar masuk": "Sign in", "Akaun baharu": "New account", "Alamat e-mel": "Email address", "Kata laluan": "Password", "Masukkan kata laluan": "Enter password", "Log masuk": "Sign in", "Nama penuh": "Full name", "Nama anda": "Your name", "Sekurang-kurangnya 8 aksara": "At least 8 characters", "Sahkan kata laluan": "Confirm password", "Masukkan semula kata laluan": "Re-enter password", "Saya bersetuju untuk menggunakan akaun ini bagi mengurus tempahan sewaan.": "I agree to use this account to manage rental bookings.", "Cipta akaun": "Create account", "Sewaan kereta anda": "Your car rental", "Cari kereta": "Find cars", "Tempahan saya": "My bookings", "Perlukan bantuan?": "Need help?", "Pasukan kami sedia membantu setiap hari, 8 pagi hingga 10 malam.": "Our team is available daily, 8 AM to 10 PM.", "Hubungi 03-9212 3555": "Call 03-9212 3555", "Laman utama": "Home", "Kembali": "Back", "Padam": "Delete", "Akaun sewaan anda": "Your rental account", "Log keluar": "Sign out", "Perjalanan bermula di sini.": "Your journey starts here.", "Pilih kereta yang sesuai, tetapkan tarikh, dan tempah dalam beberapa langkah.": "Choose a car, select your dates and book in a few steps.", "Lokasi ambil": "Pickup location", "Semua lokasi": "All locations", "Tarikh ambil": "Pickup date", "Tarikh pulang": "Return date", "Jenis kereta": "Car type", "Semua jenis": "All types", "Kompak": "Compact", "Kereta tersedia": "Available cars", "Tempahan dalam talian": "Online booking", "Dilindungi": "Protected", "Perlindungan asas termasuk": "Basic protection included", "Kereta untuk anda": "Cars for you", "Memuatkan senarai kereta": "Loading cars", "Semua": "All", "Disyorkan": "Recommended", "Harga terendah": "Lowest price", "Harga tertinggi": "Highest price", "Penilaian tertinggi": "Highest rating", "Semak tempahan akan datang atau urus tempahan anda.": "View upcoming bookings or manage your reservations.", "Jumlah rekod tempahan": "Total booking records on this device", "Profil pengguna": "User profile", "Maklumat akaun sewaan anda.": "Your rental account information on this device.", "Pengguna": "User", "Tekan ikon untuk tukar gambar": "Tap the icon to change your photo", "Gmail / alamat e-mel": "Gmail / email address", "Belum ditetapkan": "Not set", "Tukar kata laluan": "Change password", "Kata laluan semasa": "Current password", "Kata laluan baharu": "New password", "Sahkan kata laluan baharu": "Confirm new password", "Simpan kata laluan baharu": "Save new password", "Tempah kereta": "Book a car", "Lengkapkan butiran untuk menghantar permintaan tempahan.": "Complete the details to submit your booking request.", "Nama seperti kad pengenalan": "Name as shown on ID", "Nombor telefon": "Phone number", "Contoh: 0123456789": "Example: 0123456789", "Hantar permintaan tempahan": "Submit booking request", "Pembayaran dan lesen tertakluk kepada pengesahan staf.": "No payment is processed here. Confirmation and payment are arranged with the rental provider.", "Tempah": "Book", "Tiada kereta ditemui": "No cars found", "Cuba ubah lokasi, kategori atau tarikh pilihan anda.": "Try changing your location, category or dates.", "Deposit anggaran (20%)": "Estimated deposit (20%)", "Jumlah sewaan": "Rental total", "Belum ada tempahan": "No bookings yet", "Tempahan yang anda buat akan dipaparkan di sini.": "Your bookings will appear here.", "Tarikh sewaan": "Rental dates", "Batalkan tempahan": "Cancel Booking", "Batalkan": "Cancel", "Dibatalkan": "Cancelled", "Disahkan": "Confirmed", "Automatik": "Automatic", "Manual": "Manual", "Petrol": "Petrol", "Akaun dan tempahan disimpan dalam database melalui pelayan PHP. Gunakan sambungan XAMPP untuk menjalankan sistem ini.": "Accounts and bookings are stored through the PHP server. Use XAMPP to run this system.", "Ini ialah prototaip tempatan. Dalam sistem produksi, kata laluan tidak sepatutnya dipaparkan atau disimpan sebagai teks biasa.": "This is a local prototype. In production, passwords must not be displayed or stored as plain text." };
@@ -5731,7 +5739,7 @@ dialog.availability-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28
     const originals = new WeakMap();
     const attrs = new WeakMap();
     let lang = localStorage.getItem('roda-language') || 'ms';
-    let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    let theme = document.documentElement.dataset.theme;
     const button = document.getElementById('theme-toggle'), select = document.getElementById('language-toggle');
     function translate(t) { let k = t.trim(); if (dict[k])
         return t.replace(k, dict[k]); return t.replace(/(\d+) kereta sepadan/g, '$1 matching vehicles').replace(/(\d+) tempat duduk/g, '$1 seats').replace(/(\d+) sewaan/g, '$1 rentals').replace(/(\d+) tempahan/g, '$1 bookings').replace(/Rujukan /g, 'Reference ').replace(/Kadar sewaan/g, 'Rental rate').replace(/\/ hari/g, '/ day').replace(/ hari/g, ' days').replace(/sehari/g, 'per day').replace(/Kompak/g, 'Compact'); }

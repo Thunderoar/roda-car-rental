@@ -1,1 +1,3 @@
 /roda_rental.sql
+/uploads/vehicles/*
+!/uploads/vehicles/README.txt
